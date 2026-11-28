@@ -14,8 +14,6 @@ window.PROFILE = {
   github: "https://github.com/ntmingis",
   cv: "",              // "assets/cv.pdf" or an https:// link
 
-  projectRepo: "",     // public repo for the Falco + auditd lab, once sanitized and published
-
   // Only credentials you can verify. Each needs name, issuer and an https verifyUrl
   // from the issuer (Credly, Coursera, Cisco NetAcad ...); the section stays hidden otherwise.
   // { name: "", issuer: "", date: "2026-01", verifyUrl: "https://..." }

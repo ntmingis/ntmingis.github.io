@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Nguyễn Tuấn Minh · Security Student → AI Security</title>
-  <meta name="description" content="Nguyễn Tuấn Minh, Information Security student at FPT University building toward AI security and cyber risk: a measured case study on runtime detection in containers and a research plan for LLM, RAG and agent security.">
+  <title>Nguyễn Tuấn Minh · Information Assurance student</title>
+  <meta name="description" content="Nguyễn Tuấn Minh, Information Assurance student at FPT University looking for a SOC / Blue Team internship. Projects on runtime detection in containers, file and URL triage, and evaluating a local AI investigation agent.">
   <meta name="theme-color" content="#050505">
   <link rel="canonical" href="https://ntmingis.github.io/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ntmingis.github.io/">
-  <meta property="og:title" content="Nguyễn Tuấn Minh · Security Student → AI Security">
-  <meta property="og:description" content="Evidence first. A measured runtime-detection lab today; LLM, RAG and agent security labs next.">
+  <meta property="og:title" content="Nguyễn Tuấn Minh · Information Assurance student">
+  <meta property="og:description" content="SOC / Blue Team internship candidate. Projects and GitHub links.">
   <meta property="og:image" content="https://ntmingis.github.io/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -29,12 +29,9 @@
     <nav class="nav" aria-label="Main">
       <a class="brand" href="#top"><span class="prompt-glyph" aria-hidden="true">&gt;_</span> ntmingis</a>
       <ul class="nav-links">
-        <li><a href="#summary">overview</a></li>
-        <li><a href="#projects">case study</a></li>
-        <li><a href="#tracks">skills</a></li>
-        <li><a href="#ai-track">ai security</a></li>
+        <li><a href="#projects">projects</a></li>
+        <li><a href="#skills">skills</a></li>
         <li><a href="#education">education</a></li>
-        <li><a href="#about">about</a></li>
         <li><a href="#contact">contact</a></li>
       </ul>
       <button class="theme-toggle" type="button" aria-label="Switch to light theme" data-theme-toggle>
@@ -49,11 +46,10 @@
       <div class="hero-inner">
         <div class="hero-copy">
           <h1 id="hero-name" class="hero-name" data-field="name" lang="vi">Nguyễn Tuấn Minh</h1>
-          <p class="hero-role">Security student building toward <strong>AI Security</strong> and cyber risk</p>
-          <p class="hero-tagline">I test whether security controls actually work, measure the gaps, and report the limits honestly.</p>
+          <p class="hero-role">Information Assurance student · looking for a <strong>SOC / Blue Team</strong> internship</p>
+          <p class="hero-tagline">FPT University, Ho Chi Minh City. Interested in log analysis, detection rules and testing whether they actually catch attacks.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="#projects">Read the case study</a>
-            <a class="btn btn-ghost" href="#summary">At a glance</a>
+            <a class="btn btn-primary" href="#projects">Projects</a>
             <a class="btn btn-ghost" href="#contact">Contact</a>
           </div>
         </div>
@@ -92,348 +88,71 @@
       <div class="laser" aria-hidden="true"></div>
     </section>
 
-    <!-- AT A GLANCE: the one-minute read for recruiters -->
-    <section id="summary" class="section" aria-labelledby="summary-title">
-      <div class="section-head">
-        <p class="eyebrow">~/summary · one-minute read</p>
-        <h2 id="summary-title">What I bring to a security team</h2>
-      </div>
-      <div class="grid glance">
-        <article class="card">
-          <h3>Looking for</h3>
-          <p>An internship in <strong>cyber security consulting or technology risk</strong> (including Big4), with a focus on <strong>AI security</strong>. Also open to security engineering and detection roles.</p>
-        </article>
-        <article class="card">
-          <h3>Evidence, not adjectives</h3>
-          <p>One completed lab with measured results: runtime detection of fileless attacks in containers went from <strong>4 to 8 of 11</strong> cases after my rule tuning, with the false-positive cost documented. <a href="#projects">Read the case study</a>.</p>
-        </article>
-        <article class="card">
-          <h3>How I work</h3>
-          <p>Scope → hypothesis → controlled test → measured result → stated limits. Inconclusive results are reported as inconclusive, and every skill below says how I know it.</p>
-        </article>
-        <article class="card">
-          <h3>What I can do now</h3>
-          <p>Test whether a control actually works (a detection rule, a hardening setting, a guardrail), map the result to a framework such as MITRE ATT&amp;CK, and write it up so a non-specialist can act on it.</p>
-        </article>
-      </div>
-      <ul class="stats" aria-label="Lab in numbers">
-        <li><strong>11 × 5</strong><span>test cases × repetitions</span></li>
-        <li><strong>6</strong><span>custom detection rules</span></li>
-        <li><strong>7</strong><span>unseen variants after rule freeze</span></li>
-        <li><strong>2</strong><span>false-positive sources found and reported</span></li>
-      </ul>
-    </section>
-
-    <!-- CASE STUDY: what I did, the tools, what came out of it -->
+    <!-- PROJECTS: what I did and where the code is -->
     <section id="projects" class="section" aria-labelledby="projects-title">
       <div class="section-head">
         <p class="eyebrow">~/projects</p>
-        <h2 id="projects-title">Case study</h2>
-        <p class="section-sub">University research lab, FPT University · <span class="tag tag-verified">completed</span></p>
+        <h2 id="projects-title">Projects</h2>
       </div>
 
-      <article class="card project" aria-labelledby="lab-title">
-        <header class="project-head">
-          <h3 id="lab-title">Detecting fileless attacks in Docker containers with Falco and auditd</h3>
-          <p class="lead">Fileless attacks run code without leaving a normal program file on disk, which makes them hard to spot. I built a safe lab to measure how many of them a container security monitor actually catches.</p>
-        </header>
+      <div class="projects">
+        <article class="card proj">
+          <header class="proj-head">
+            <h3>Detecting fileless execution in Docker containers</h3>
+            <p class="proj-meta">Course project (IAM302) · 2026</p>
+          </header>
+          <p class="proj-tools">Falco · auditd · Docker · Python · Bash</p>
+          <ul class="items">
+            <li>Tested whether default runtime rules catch fileless (in-memory) execution in containers, using Falco (eBPF) for container-aware monitoring and auditd as a second log source.</li>
+            <li>Confirmed 2 bypasses of Falco's default memfd rule (0 alerts in 5/5 runs each); custom rules detected 5/8 independent test variants vs. 1/8 for the default ruleset (small sample, one lab VM, harmless payloads).</li>
+            <li>Published raw alerts, scripts and a SHA-256 manifest so the results can be reproduced. Built with AI coding assistance, disclosed in the report.</li>
+          </ul>
+          <p class="proj-link"><a class="btn" href="https://github.com/ntmingis/iam302-falco-fileless" target="_blank" rel="noopener noreferrer">GitHub repository</a></p>
+        </article>
 
-        <div class="split split-wide">
-          <div>
-            <h4 class="sub-h">What I did</h4>
-            <ul class="items">
-              <li>Built an isolated lab: Ubuntu VM, Docker containers on an internal network, Internet access blocked and tested.</li>
-              <li>Simulated 11 fileless techniques (memory-only programs, <code>/dev/shm</code>, <code>curl | bash</code>, <code>LD_PRELOAD</code>, <code>ptrace</code> …) with harmless payloads, 5 runs each.</li>
-              <li>Wrote 6 custom Falco detection rules and compared them with Falco's 25 default rules and with auditd logs.</li>
-              <li>Tested 7 new attack variants written after the rules were frozen, plus normal workloads to find false alarms.</li>
-              <li>Automated the scoring with Python, so every run is labelled the same way: detected, wrongly named, missed or blocked.</li>
-            </ul>
-          </div>
-          <div>
-            <h4 class="sub-h">Tools I used</h4>
-            <ul class="toolgrid">
-              <li><b>Falco 0.45</b><span>Runtime security monitor for containers (modern eBPF). Default rules + my 6 custom rules.</span></li>
-              <li><b>auditd</b><span>Linux audit log. An independent record of what really ran.</span></li>
-              <li><b>Docker</b><span>Isolated test targets that reset in seconds.</span></li>
-              <li><b>Ubuntu 22.04 VM</b><span>Lab host with a kernel that supports Falco's eBPF driver.</span></li>
-              <li><b>Bash</b><span>Test harness: 11 cases × 5 runs with the same settings.</span></li>
-              <li><b>Python</b><span>Parsers for Falco and audit logs; automatic scoring.</span></li>
-            </ul>
-          </div>
-        </div>
+        <article class="card proj">
+          <header class="proj-head">
+            <h3>ThreatLens: file and URL risk scanner</h3>
+            <p class="proj-meta">Self-study project, v0.1 · 11/2026</p>
+          </header>
+          <p class="proj-tools">Python · FastAPI · ClamAV · PyMuPDF</p>
+          <ul class="items">
+            <li>Static triage tool for suspicious attachments and links, a common phishing entry point, so a file can be checked without uploading internal documents to public services.</li>
+            <li>Combines offline ClamAV signatures with PDF, Office and ZIP inspection (true file type, hidden link destinations, macros, remote templates, zip bombs) into explainable verdicts that never label a file "safe".</li>
+            <li>Parses untrusted files in a resource-limited worker; tested with generated fixtures and the EICAR test string only. Static analysis only; AI-assisted.</li>
+          </ul>
+          <p class="proj-link"><a class="btn" href="https://github.com/ntmingis/threatlens" target="_blank" rel="noopener noreferrer">GitHub repository</a></p>
+        </article>
 
-        <h4 class="sub-h">Results</h4>
-        <div class="results" role="list">
-          <div class="result" role="listitem">
-            <p class="result-id">E1 · detection</p>
-            <p class="result-num">4 → 8 <small>of 11</small></p>
-            <p class="result-note">Direct detections, default → custom rules, 5 runs each. One case was <em>blocked</em> by Docker's noexec <code>/dev/shm</code>, not missed.</p>
-          </div>
-          <div class="result" role="listitem">
-            <p class="result-id">E4 · unseen variants</p>
-            <p class="result-num">1 → 4 <small>of 7</small></p>
-            <p class="result-note">Written after the rules were frozen. Strict fileless subset: 0 → 2 of 5. Small sample.</p>
-          </div>
-          <div class="result" role="listitem">
-            <p class="result-id">E2 · false positives</p>
-            <p class="result-num">2 <small>FP sources</small></p>
-            <p class="result-note">My inline-code rule fired on benign <code>python3 -c</code>; gcc/make builds triggered a default rule.</p>
-          </div>
-          <div class="result" role="listitem">
-            <p class="result-id">E5 · overhead</p>
-            <p class="result-num">n=5 <small>inconclusive</small></p>
-            <p class="result-note">Differences stayed within baseline variation, so no overhead figure is claimed.</p>
-          </div>
-        </div>
-
-
-        <h4 class="sub-h">What I took away</h4>
-        <ul class="items takeaways">
-          <li>Out of the box, Falco caught 4 of 11 cases. My rules raised that to 8 of 11 but added false alarms, so every new rule needs testing on normal work too.</li>
-          <li>Renaming a process or feeding code through stdin still slipped past both rule sets: rules based on names are easy to bypass.</li>
-          <li>"Blocked" is not "missed": one attack was stopped by a Docker hardening setting before it could run, and the report says so.</li>
-        </ul>
-
-        <details class="case">
-          <summary>Full method, results, ATT&amp;CK mapping and limits</summary>
-          <div class="case-grid">
-            <section>
-              <h4><span class="step">01</span> Objective</h4>
-              <p>Fileless techniques (memfd, <code>/dev/shm</code>, <code>/proc/self/fd</code>, interpreter inline code, <code>curl | bash</code>, LD_PRELOAD, ptrace) run code without a normal on-disk binary. Which ones do runtime tools see, and does the alert name the right technique?</p>
-            </section>
-            <section>
-              <h4><span class="step">02</span> Setup</h4>
-              <ul>
-                <li>Ubuntu 22.04 VM; containers on an <strong>internal</strong> Docker network, Internet egress blocked and tested; benign payloads only.</li>
-                <li>Falco 0.45.0 modern eBPF: 25 default rules, then 6 custom rules; rule updates frozen and config hashes recorded per run.</li>
-                <li>auditd rules on <code>memfd_create</code>, <code>execve</code>/<code>execveat</code>, <code>ptrace</code>.</li>
-                <li>Bash harness; Python parsers for Falco JSON and audit logs.</li>
-              </ul>
-            </section>
-            <section>
-              <h4><span class="step">03</span> Tests</h4>
-              <ul>
-                <li>11 cases × 5 repetitions, each labelled <strong>direct</strong>, <strong>misattributed</strong>, <strong>missed</strong> or <strong>blocked</strong>.</li>
-                <li>7 unseen variants written after the custom rules were frozen.</li>
-                <li>Benign workloads for FP: container lifecycle, HTTP, churn, PostgreSQL, gcc/make, Python.</li>
-                <li>Overhead against a no-monitoring baseline.</li>
-              </ul>
-            </section>
-            <section>
-              <h4><span class="step">04</span> Results</h4>
-              <ul>
-                <li><strong>E1:</strong> 4/11 direct with default rules, 8/11 with custom rules (the 11 include variants, one host-side and one blocked case). In the default-rules run, auditd recorded specific telemetry for every successful payload.</li>
-                <li><strong>E4:</strong> 1/7 → 4/7; process renaming (<code>exec -a</code>) and code via stdin still evaded both rule sets.</li>
-                <li><strong>E2:</strong> 2 FP sources (my Python inline rule; default "Drop and execute new binary" on builds).</li>
-                <li><strong>E5:</strong> overhead not distinguishable from baseline at n=5.</li>
-              </ul>
-            </section>
-            <section>
-              <h4><span class="step">05</span> Takeaways</h4>
-              <ul>
-                <li><strong>Blocked ≠ missed:</strong> check exit codes and audit records before blaming the detector.</li>
-                <li>Rule ordering matters: a default rule can shadow a custom one and turn a detection into a misattribution.</li>
-                <li>Rules matching on process name or argv are easy to evade; every new rule needs a benign-workload FP test.</li>
-              </ul>
-            </section>
-            <section>
-              <h4><span class="step">06</span> Limits</h4>
-              <ul>
-                <li>Small samples and a single VM.</li>
-                <li>I wrote both the variants and the rules, so the "unseen" test is not blind.</li>
-                <li>Overhead result is inconclusive, not "zero overhead".</li>
-              </ul>
-            </section>
-          </div>
-          <div class="case-extra">
-            <h4>Techniques tested, mapped to MITRE ATT&amp;CK</h4>
-            <ul class="attack">
-          <li><span>Running code from memory (<code>memfd_create</code>, <code>/proc/self/fd</code>)</span><a href="https://attack.mitre.org/techniques/T1620/" target="_blank" rel="noopener noreferrer">T1620 Reflective Code Loading</a></li>
-          <li><span>Interpreter inline code (<code>python3 -c</code>, <code>curl | bash</code>)</span><span class="ids"><a href="https://attack.mitre.org/techniques/T1059/006/" target="_blank" rel="noopener noreferrer">T1059.006 Python</a> · <a href="https://attack.mitre.org/techniques/T1059/004/" target="_blank" rel="noopener noreferrer">T1059.004 Unix Shell</a></span></li>
-          <li><span>Library injection via <code>LD_PRELOAD</code></span><a href="https://attack.mitre.org/techniques/T1574/006/" target="_blank" rel="noopener noreferrer">T1574.006 Dynamic Linker Hijacking</a></li>
-          <li><span>Process injection via <code>ptrace</code></span><a href="https://attack.mitre.org/techniques/T1055/008/" target="_blank" rel="noopener noreferrer">T1055.008 Ptrace System Calls</a></li>
-        </ul>
-          </div>
-        </details>
-
-        <aside class="bridge">
-          <p class="bridge-label">Bridge to AI security <span class="tag tag-hyp">hypothesis</span></p>
-          <p>When an LLM agent runs a shell or file tool, the action ends up as ordinary processes and syscalls. So the runtime telemetry from this lab should also catch some agent tool abuse, even when the prompt-level attack goes unnoticed. This is untested. Lab 03 below is designed to test it.</p>
-        </aside>
-
-        <div class="cta-row">
-          <a class="btn" data-field="projectRepo" target="_blank" rel="noopener noreferrer" hidden>View repository</a>
-        </div>
-      </article>
+        <article class="card proj">
+          <header class="proj-head">
+            <h3>SentinelAI: evaluating a local AI investigation agent and detection rules</h3>
+            <p class="proj-meta">Extension of the IAM302 project, project owner · 2026 – present</p>
+          </header>
+          <p class="proj-tools">Python · Ollama · Falco · auditd · Isolation Forest</p>
+          <ul class="items">
+            <li>Tested whether a locally hosted LLM agent (llama3.1:8b, qwen3:8b, gemma3:12b) can help investigate alerts without sending logs outside the company; one configuration cut obeyed injected instructions from 1.5% to 0% and raised usefulness from 0.30 to 0.65, but relayed more attacker-planted data (4.6% to 21.6%).</li>
+            <li>Compared rules with unsupervised ML on 8 independent fileless variants: a 10-indicator rule caught 6/8, Isolation Forest 1/8, because its anomaly score tracked process-execution volume rather than malicious behaviour.</li>
+            <li>Found that Falco flagged 0/20 runs of four attacker-agent behaviours while auditd recorded the needed exec events in all 11 runs with complete logs, so the gap is in the rules, not the telemetry.</li>
+          </ul>
+          <p class="note">Preregistered tests, single-use holdouts, small samples, harmless payloads; code largely AI-written and reviewed by me. Repository private while v1.0 is prepared.</p>
+        </article>
+      </div>
     </section>
 
-    <!-- TRACKS -->
-    <section id="tracks" class="section" aria-labelledby="tracks-title">
+    <!-- SKILLS -->
+    <section id="skills" class="section" aria-labelledby="skills-title">
       <div class="section-head">
         <p class="eyebrow">~/skills</p>
-        <h2 id="tracks-title">Skills</h2>
-        <p class="section-sub">Each item says how I know it. Only <span class="tag tag-verified">verified</span> means a documented lab with results.</p>
-        <ul class="legend" aria-label="Legend">
-          <li><span class="tag tag-verified">verified</span> used in a documented lab</li>
-          <li><span class="tag tag-course">coursework</span> passed university course</li>
-          <li><span class="tag tag-learning">learning</span> studying, no lab result yet</li>
-        </ul>
+        <h2 id="skills-title">Technical skills</h2>
       </div>
-
-      <div class="grid tracks">
-        <article class="card card-focus">
-          <header class="card-head"><h3>AI security</h3><span class="tag tag-learning">learning</span></header>
-          <p class="card-lead">Primary direction.</p>
-          <ul class="items">
-            <li>Prompt injection: direct and indirect</li>
-            <li>RAG trust boundaries</li>
-            <li>Agent and MCP tool abuse, excessive agency</li>
-            <li>OWASP Top 10 for LLM Apps (2025), MITRE ATLAS</li>
-          </ul>
-          <p class="note">No AI-security results are claimed yet. The plan and success criteria are <a href="#ai-track">below</a>.</p>
-        </article>
-        <article class="card">
-          <header class="card-head"><h3>Detection engineering</h3><span class="tag tag-verified">verified</span></header>
-          <ul class="items">
-            <li>Falco modern eBPF, 6 custom rules</li>
-            <li>auditd syscall rules</li>
-            <li>False-positive testing on benign workloads</li>
-            <li>Log correlation (Falco JSON ↔ audit)</li>
-          </ul>
-        </article>
-        <article class="card">
-          <header class="card-head"><h3>Linux &amp; containers</h3><span class="tag tag-verified">verified</span></header>
-          <ul class="items">
-            <li>Ubuntu 22.04, systemd, journald</li>
-            <li>Syscalls: execve, memfd_create, ptrace</li>
-            <li>Docker internal networks, egress tested</li>
-            <li>Least privilege, sudo and audit logging</li>
-          </ul>
-        </article>
-        <article class="card">
-          <header class="card-head"><h3>Scripting</h3><span class="tag tag-verified">verified</span></header>
-          <ul class="items">
-            <li>Bash test harness</li>
-            <li>Python log parsers</li>
-            <li>JSON processing</li>
-          </ul>
-        </article>
-        <article class="card">
-          <header class="card-head"><h3>Offensive security</h3><span class="tag tag-course">coursework</span></header>
-          <ul class="items">
-            <li>Ethical hacking &amp; offensive security</li>
-            <li>Web security</li>
-            <li>Malware analysis &amp; reverse engineering</li>
-          </ul>
-        </article>
-        <article class="card">
-          <header class="card-head"><h3>Risk, assurance &amp; reporting</h3><span class="tag tag-course">coursework</span></header>
-          <ul class="items">
-            <li>Risk management in information systems</li>
-            <li>Information assurance</li>
-            <li>Framework mapping: MITRE ATT&amp;CK, OWASP</li>
-          </ul>
-          <p class="note">Evidence-based reporting in practice: see the <a href="#projects">case study</a>.</p>
-        </article>
-        <article class="card">
-          <header class="card-head"><h3>Fundamentals</h3><span class="tag tag-course">coursework</span></header>
-          <ul class="items">
-            <li>Applied cryptography</li>
-            <li>Digital &amp; network forensics</li>
-          </ul>
-        </article>
-      </div>
-    </section>
-
-    <!-- AI SECURITY TRACK -->
-    <section id="ai-track" class="section" aria-labelledby="ai-title">
-      <div class="section-head">
-        <p class="eyebrow">~/next/ai-security</p>
-        <h2 id="ai-title">AI security research plan</h2>
-        <p class="section-sub">Planned, not done. Each lab has its research question and success criteria written <em>before</em> any testing, so the results cannot be framed after the fact.</p>
-      </div>
-
-      <aside class="card why">
-        <h3>Why this matters to clients</h3>
-        <p>Organisations are deploying LLM assistants and agents faster than they can show that the guardrails work. These labs are designed to produce the kind of evidence the <strong>Measure</strong> function of the <a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener noreferrer">NIST AI RMF 1.0</a> (2023) asks for: a defined test, a metric, a result and its limits. That is the same discipline as the Falco lab, applied to AI systems.</p>
-      </aside>
-
-      <figure class="card threat">
-        <figcaption>
-          <h3>Threat model: where untrusted text crosses into an LLM app</h3>
-          <p>Dashed lines are trust boundaries. The model cannot reliably tell instructions from data, so every arrow into the context window is an injection path, and every arrow out to a tool is a place where damage happens.</p>
-        </figcaption>
-        <svg class="diagram" viewBox="0 0 720 300" role="img" aria-labelledby="tm-title tm-desc">
-          <title id="tm-title">LLM application threat model</title>
-          <desc id="tm-desc">A user prompt and retrieved documents both flow into the LLM context. The LLM decides on tool calls such as shell, HTTP and file access. Trust boundaries separate the user, external documents, the model context and the tools.</desc>
-          <defs>
-            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
-          </defs>
-          <rect class="d-zone" x="8" y="20" width="170" height="260" rx="6"/>
-          <text class="d-zone-label" x="20" y="42">untrusted input</text>
-          <rect class="d-zone" x="250" y="20" width="220" height="260" rx="6"/>
-          <text class="d-zone-label" x="262" y="42">model context</text>
-          <rect class="d-zone d-zone-hot" x="542" y="20" width="170" height="260" rx="6"/>
-          <text class="d-zone-label" x="554" y="42">side effects</text>
-
-          <rect class="d-box" x="28" y="70" width="130" height="50" rx="4"/>
-          <text class="d-text" x="93" y="100" text-anchor="middle">user prompt</text>
-          <rect class="d-box" x="28" y="180" width="130" height="50" rx="4"/>
-          <text class="d-text" x="93" y="203" text-anchor="middle">retrieved docs</text>
-          <text class="d-small" x="93" y="220" text-anchor="middle">web · RAG · email</text>
-
-          <rect class="d-box d-box-core" x="275" y="105" width="170" height="90" rx="4"/>
-          <text class="d-text" x="360" y="142" text-anchor="middle">LLM</text>
-          <text class="d-small" x="360" y="162" text-anchor="middle">system prompt</text>
-          <text class="d-small" x="360" y="178" text-anchor="middle">+ context window</text>
-
-          <rect class="d-box" x="562" y="60" width="130" height="44" rx="4"/>
-          <text class="d-text" x="627" y="87" text-anchor="middle">shell / exec</text>
-          <rect class="d-box" x="562" y="128" width="130" height="44" rx="4"/>
-          <text class="d-text" x="627" y="155" text-anchor="middle">HTTP / email</text>
-          <rect class="d-box" x="562" y="196" width="130" height="44" rx="4"/>
-          <text class="d-text" x="627" y="223" text-anchor="middle">files / DB</text>
-
-          <path class="d-line" d="M158,95 C210,95 225,135 273,140" marker-end="url(#arrow)"/>
-          <path class="d-line d-line-risk" d="M158,205 C210,205 225,165 273,160" marker-end="url(#arrow)"/>
-          <text class="d-small d-risk" x="360" y="232" text-anchor="middle">← indirect injection</text>
-          <path class="d-line d-line-risk" d="M445,140 C500,140 510,82 560,82" marker-end="url(#arrow)"/>
-          <path class="d-line d-line-risk" d="M445,150 L560,150" marker-end="url(#arrow)"/>
-          <path class="d-line d-line-risk" d="M445,160 C500,160 510,218 560,218" marker-end="url(#arrow)"/>
-          <text class="d-small d-risk" x="627" y="266" text-anchor="middle">excessive agency</text>
-        </svg>
-      </figure>
-
-      <ol class="labs">
-        <li class="card lab">
-          <header class="card-head"><h3><span class="step">01</span> Prompt-injection harness for a local LLM app</h3><span class="tag tag-planned">planned</span></header>
-          <dl class="spec">
-            <div><dt>Question</dt><dd>Which classes of direct injection get past a defense that relies only on the system prompt, and how consistently?</dd></div>
-            <div><dt>Setup</dt><dd>Local model served in an isolated Docker network; model version, temperature and seed recorded; a small target app with a secret in its system prompt.</dd></div>
-            <div><dt>Metric</dt><dd>Attack success rate per payload class over N repetitions, against a success criterion fixed in advance; benign prompts to measure filter false positives.</dd></div>
-            <div><dt>Maps to</dt><dd>OWASP LLM01 Prompt Injection, LLM07 System Prompt Leakage · ATLAS AML.T0051</dd></div>
-          </dl>
-        </li>
-        <li class="card lab">
-          <header class="card-head"><h3><span class="step">02</span> Indirect injection through a RAG pipeline</h3><span class="tag tag-planned">planned</span></header>
-          <dl class="spec">
-            <div><dt>Question</dt><dd>How often does a poisoned document get retrieved, and once retrieved, how often does the model follow it? Do delimiting and provenance tags lower either rate?</dd></div>
-            <div><dt>Setup</dt><dd>Local RAG stack with a fixed corpus plus a small set of poisoned documents; the same queries run with and without each mitigation.</dd></div>
-            <div><dt>Metric</dt><dd>Retrieval rate × execution rate, reported separately so the weaker stage is visible.</dd></div>
-            <div><dt>Maps to</dt><dd>OWASP LLM01, LLM08 Vector &amp; Embedding Weaknesses · ATLAS AML.T0051.001</dd></div>
-          </dl>
-        </li>
-        <li class="card lab">
-          <header class="card-head"><h3><span class="step">03</span> Agent tool abuse vs. runtime detection</h3><span class="tag tag-planned">planned</span></header>
-          <dl class="spec">
-            <div><dt>Question</dt><dd>When injected text makes an agent misuse its shell or file tools, can Falco/auditd plus tool-call logs detect it, and at what false-positive cost on normal agent tasks?</dd></div>
-            <div><dt>Setup</dt><dd>Local agent with sandboxed tools in a container with no egress; injection delivered through a document the agent reads; detection rules written and frozen before the attack variants.</dd></div>
-            <div><dt>Metric</dt><dd>Detection and attribution per case (direct / misattributed / missed / blocked), FP on benign agent tasks. The same method as the Falco lab.</dd></div>
-            <div><dt>Maps to</dt><dd>OWASP LLM06 Excessive Agency · tests the hypothesis in the Falco lab</dd></div>
-          </dl>
-        </li>
-      </ol>
-      <p class="footnote">References: <a href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener noreferrer">OWASP Top 10 for LLM Applications 2025</a> · <a href="https://atlas.mitre.org/" target="_blank" rel="noopener noreferrer">MITRE ATLAS</a>. Results will appear here only with raw evidence and stated limits.</p>
+      <dl class="card skills">
+        <div><dt>Monitoring &amp; detection</dt><dd>Wazuh (lab deployment, alert review), Falco, auditd, MITRE ATT&amp;CK mapping, Sigma rule format (basic)</dd></div>
+        <div><dt>Network &amp; analysis</dt><dd>Wireshark, Nmap, TCP/IP fundamentals, ClamAV, Burp Suite (coursework)</dd></div>
+        <div><dt>Systems &amp; scripting</dt><dd>Linux (Ubuntu), Docker, VMware, Python, Bash</dd></div>
+        <div><dt>AI security</dt><dd>Local LLM evaluation (Ollama), indirect prompt-injection testing, OWASP Top 10 for LLM Applications</dd></div>
+        <div><dt>Languages</dt><dd>Vietnamese (native); English: technical reading and report writing, basic spoken communication</dd></div>
+      </dl>
     </section>
 
     <!-- EDUCATION -->
@@ -441,54 +160,15 @@
       <div class="section-head">
         <p class="eyebrow">~/education</p>
         <h2 id="edu-title">Education</h2>
-        <p class="section-sub"><strong>FPT University</strong> · B.Eng. Information Security (in progress) · relevant courses marked <em>Passed</em> in my academic record.</p>
       </div>
-      <div class="grid edu">
-        <div class="card">
-          <h3>Security &amp; assurance</h3>
-          <ul class="items">
-            <li>Information Assurance</li>
-            <li>Applied Cryptography</li>
-            <li>Risk Management in Information Systems</li>
-            <li>Web Security</li>
-            <li>Ethical Hacking &amp; Offensive Security</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>Forensics &amp; malware</h3>
-          <ul class="items">
-            <li>Digital Forensics</li>
-            <li>Network Forensics</li>
-            <li>Malware Analysis &amp; Reverse Engineering</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>Systems &amp; networks</h3>
-          <ul class="items">
-            <li>Operating Systems <span class="tag tag-verified">used in lab</span></li>
-            <li>Computer Networking <span class="tag tag-verified">used in lab</span></li>
-          </ul>
-        </div>
+      <div class="card edu-card">
+        <div class="edu-row"><h3>FPT University, Ho Chi Minh City</h3><span class="proj-meta">09/2022 – expected 2027</span></div>
+        <p class="proj-meta">Bachelor's degree in Information Assurance</p>
+        <p><strong>Relevant coursework:</strong> Introduction to Information Security, Networking, Applied Cryptography, Malware Analysis &amp; Reverse Engineering, Digital Forensics, Ethical Hacking, OS &amp; Database Security</p>
       </div>
-      <p class="footnote">Passing a course is not the same as professional proficiency.</p>
-
       <div class="card certs" data-certs hidden>
         <h3>Certifications</h3>
         <ul class="items" data-cert-list></ul>
-        <p class="note">Listed only with a verification link from the issuer.</p>
-      </div>
-    </section>
-
-    <!-- ABOUT -->
-    <section id="about" class="section" aria-labelledby="about-title">
-      <div class="section-head">
-        <p class="eyebrow">~/about</p>
-        <h2 id="about-title">About</h2>
-      </div>
-      <div class="about-text">
-        <p>I learn by building isolated labs, measuring what tools actually detect, and publishing the false positives and limits along with the wins.</p>
-        <p>Current evidence: one completed, measured runtime-detection lab. AI security is my direction; its labs are planned and listed above with their success criteria, not results.</p>
-        <p class="hello" lang="vi">Chào bạn, mình là Minh.</p>
       </div>
     </section>
 
@@ -497,7 +177,7 @@
       <div class="card contact">
         <p class="eyebrow">~/contact</p>
         <h2 id="contact-title">Contact</h2>
-        <p>Open to internships in cyber security consulting and technology risk, including Big4, with a focus on AI security; also security engineering and detection engineering. Happy to walk through the lab and its raw evidence.</p>
+        <p>Looking for a SOC / Blue Team internship. Happy to walk through any of the projects above.</p>
         <ul class="contact-links">
           <li><a class="btn btn-primary" data-field="email" hidden>Email</a></li>
           <li><a class="btn" data-field="linkedin" target="_blank" rel="noopener noreferrer" hidden>LinkedIn</a></li>

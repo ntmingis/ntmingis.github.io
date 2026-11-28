@@ -34,7 +34,6 @@
     linkedin: httpsUrl(P.linkedin, "linkedin.com"),
     github: httpsUrl(P.github, "github.com"),
     cv: cvLink(P.cv),
-    projectRepo: httpsUrl(P.projectRepo),
     facebook: httpsUrl(P.facebook, "facebook.com"),
     instagram: httpsUrl(P.instagram, "instagram.com")
   };

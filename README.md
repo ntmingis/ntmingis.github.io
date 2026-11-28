@@ -1,6 +1,6 @@
 # ntmingis.github.io
 
-Personal portfolio of Nguyễn Tuấn Minh, an Information Security student at FPT University building toward AI security.
+Personal portfolio of Nguyễn Tuấn Minh, an Information Assurance student at FPT University looking for a SOC / Blue Team internship.
 Live: <https://ntmingis.github.io/>
 
 Static HTML/CSS/JS. No framework, no build step, no dependencies, no trackers, no cookies.
@@ -13,17 +13,8 @@ python tools/serve.py 8000      # then open http://localhost:8000/
 
 ## Content rule
 
-Every claim on the site carries how it is known:
-
-| Tag | Meaning |
-|---|---|
-| `[verified]` | Used in a documented lab with recorded results |
-| `[coursework]` | Passed university course |
-| `[learning]` | Studying; no lab result yet |
-| `[planned]` | Not started; question and metric written in advance |
-| `[hypothesis]` | Reasoned but untested |
-
-A lab moves from `[planned]` to `[verified]` only after its raw evidence exists and the result, including false positives and limits, is written up.
+Each project says what was done, the tools used and the measured result, with a link to its repository.
+Numbers on the site must match the repository's own results; limits and AI assistance are stated, not hidden.
 
 ## Hero: the cat in the machine
 

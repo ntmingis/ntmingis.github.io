@@ -759,7 +759,7 @@
     auto: () => goAuto(false),
     schedule: () => { line("12–22 study · 22–05 sleep · 05–12 awake (GMT+7)"); line(`now: ${schedule === "auto" ? "auto" : "manual: " + schedule}. type auto to follow it`, "cmd"); },
     hobbies: () => line("gaming · music · road trips"),
-    whoami: () => line([["Nguyễn Tuấn Minh", "vi"], [", security student · AI security"]]),
+    whoami: () => line([["Nguyễn Tuấn Minh", "vi"], [", information assurance student · SOC / blue team"]]),
     sleep: () => choose("sleep"),
     wake: () => choose("awake"),
     pounce: () => {
