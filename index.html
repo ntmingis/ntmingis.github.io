@@ -1,203 +1,341 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Nguyễn Tuấn Minh · Information Assurance student</title>
-  <meta name="description" content="Nguyễn Tuấn Minh, Information Assurance student at FPT University looking for a SOC / Blue Team internship. Projects on runtime detection in containers, file and URL triage, and evaluating a local AI investigation agent.">
-  <meta name="theme-color" content="#050505">
-  <link rel="canonical" href="https://ntmingis.github.io/">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://ntmingis.github.io/">
-  <meta property="og:title" content="Nguyễn Tuấn Minh · Information Assurance student">
-  <meta property="og:description" content="SOC / Blue Team internship candidate. Projects and GitHub links.">
-  <meta property="og:image" content="https://ntmingis.github.io/assets/og-image.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="assets/fonts/vt323-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/theme-init.js"></script>
-</head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cat Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+  /* Layout: one fixed 3D lab behind the page, the object always in the middle. Text lives in two narrow columns
+     at the screen edges (below 1100px it stacks under the object). Content mirrors the CV word for word. */
+  :root {
+    --void: #040605;
+    --glass: rgba(6, 11, 9, 0.72);
+    --line: rgba(127, 215, 166, 0.16);
+    --text: #e9efe9;
+    --muted: #8e9e95;
+    --mint: #7fd7a6;
+    --amber: #f2b366;     /* the fiber tips, links, the cursor */
+    --red: #ff6b81;
+    --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+    --col: clamp(300px, 26vw, 380px);
+    --edge: clamp(24px, 3.2vw, 56px);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html.lenis, html.lenis body { height: auto; }
+  body { background: var(--void); color: var(--text); font: 15px/1.6 var(--body); overflow-x: hidden; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
+  #lab { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+  /* darken only the edges, where the text is; the middle stays clear for the object */
+  .scrim { position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    background: linear-gradient(90deg, rgba(4,6,5,.82) 0, rgba(4,6,5,.35) 24%, transparent 34%, transparent 66%, rgba(4,6,5,.35) 76%, rgba(4,6,5,.82) 100%),
+                radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%); }
 
-  <header class="topbar">
-    <nav class="nav" aria-label="Main">
-      <a class="brand" href="#top"><span class="prompt-glyph" aria-hidden="true">&gt;_</span> ntmingis</a>
-      <ul class="nav-links">
-        <li><a href="#projects">projects</a></li>
-        <li><a href="#skills">skills</a></li>
-        <li><a href="#education">education</a></li>
-        <li><a href="#contact">contact</a></li>
-      </ul>
-      <button class="theme-toggle" type="button" aria-label="Switch to light theme" data-theme-toggle>
-        <span aria-hidden="true" data-theme-icon>☀</span>
-      </button>
-    </nav>
-  </header>
+  /* ---------- fixed chrome ---------- */
+  .top { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 18px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) max(var(--edge), env(safe-area-inset-right, 0px)) 14px max(var(--edge), env(safe-area-inset-left, 0px));
+    font: 500 12px/1 var(--mono); }
+  .brand { color: var(--mint); text-decoration: none; font-weight: 600; }
+  .brand b { color: var(--muted); font-weight: 400; }
+  .nav { display: flex; gap: 16px; margin-inline: auto; }
+  .nav a { color: var(--muted); text-decoration: none; }
+  .nav a.on, .nav a:hover { color: var(--amber); }
+  .meta { color: var(--muted); display: flex; gap: 14px; }
+  .meta span:first-child { color: var(--mint); }
 
-  <main id="main">
-    <!-- HERO: a black cat drawn by the code rain lives in a terminal (js/hero.js) -->
-    <section id="top" class="hero" data-hero aria-labelledby="hero-name">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <h1 id="hero-name" class="hero-name" data-field="name" lang="vi">Nguyễn Tuấn Minh</h1>
-          <p class="hero-role">Information Assurance student · looking for a <strong>SOC / Blue Team</strong> internship</p>
-          <p class="hero-tagline">FPT University, Ho Chi Minh City. Interested in log analysis, detection rules and testing whether they actually catch attacks.</p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="#projects">Projects</a>
-            <a class="btn btn-ghost" href="#contact">Contact</a>
-          </div>
+  .dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 5;
+    width: min(460px, calc(100vw - 32px)); font: 13px/1.5 var(--mono); background: var(--glass); border: 1px solid var(--line);
+    border-radius: 12px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); overflow: hidden; transition: box-shadow .3s; }
+  .dock-bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+  .dock-bar i { width: 9px; height: 9px; border-radius: 50%; background: #ff5f57; display: inline-block; }
+  .dock-bar i:nth-child(2) { background: #febc2e; } .dock-bar i:nth-child(3) { background: #28c840; }
+  .dock-bar span { margin-left: 6px; }
+  #term-out { list-style: none; margin: 0; padding: 10px 12px 2px; min-height: 7.2em; max-height: 12em; overflow: hidden; color: #c9e8d7; white-space: pre-wrap; word-break: break-word; }
+  #term-out .cmd { color: var(--mint); } #term-out .ok { color: var(--amber); } #term-out .err { color: var(--red); }
+  #term-out .typing::after { content: "▌"; color: var(--mint); }
+  #term { display: flex; gap: 8px; padding: 6px 12px 10px; align-items: center; }
+  .dock.collapsed .dock-bar, .dock.collapsed .seg { display: none; }
+  .dock.collapsed #term-out { min-height: 0; padding-top: 8px; }
+  .dock.collapsed #term-out li:not(:last-child) { display: none; }
+  .dock.collapsed #term-out li:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dock:not(.collapsed) { box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .kbd { margin-left: auto; color: var(--muted); font-size: 11px; border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; }
+  #term label { color: var(--mint); white-space: nowrap; }
+  #term-in { flex: 1; min-width: 0; background: transparent; border: 0; color: var(--text); font: inherit; outline: none; }
+  .seg { display: flex; gap: 4px; padding: 0 12px 10px; flex-wrap: wrap; }
+  .seg button { font: 500 11px/1 var(--mono); color: var(--muted); background: rgba(127,215,166,.06); border: 1px solid var(--line); padding: 6px 9px; border-radius: 999px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: #1b1309; }
+  .progress { position: fixed; right: max(var(--edge), env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 5; font: 12px/1 var(--mono); color: var(--muted); white-space: pre; }
+  .counter { position: fixed; left: max(var(--edge), env(safe-area-inset-left, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 5; font: 12px/1 var(--mono); color: var(--muted); }
+  .counter b { color: var(--amber); font-weight: 600; }
+
+  .cursor { position: fixed; left: 0; top: 0; z-index: 9; pointer-events: none; width: 26px; height: 26px; margin: -13px 0 0 -13px; display: none; }
+  .has-cursor .cursor { display: block; }
+  .has-cursor, .has-cursor a, .has-cursor button { cursor: none; }
+  .has-cursor input { cursor: text; }
+  .cursor::before, .cursor::after { content: ""; position: absolute; background: var(--amber); }
+  .cursor::before { left: 12px; top: 0; width: 2px; height: 26px; } .cursor::after { top: 12px; left: 0; height: 2px; width: 26px; }
+  .cursor span { position: absolute; left: 22px; top: 20px; font: 10px/1 var(--mono); color: var(--amber); white-space: nowrap; }
+  .cursor.link { transform: rotate(45deg) scale(1.3); transition: transform .2s; }
+
+  /* ---------- scrolling story: two edge columns per section ---------- */
+  main { position: relative; z-index: 2; }
+  .sec { min-height: 125vh; display: flex; align-items: center; padding: 110px max(var(--edge), env(safe-area-inset-right, 0px)) 110px max(var(--edge), env(safe-area-inset-left, 0px)); }
+  .cols { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+  .col { width: var(--col); }
+  .col.r { text-align: left; }
+  .path { font: 500 12px/1 var(--mono); color: var(--mint); letter-spacing: .04em; margin: 0 0 14px; }
+  .path::before { content: "~/"; color: var(--muted); }
+  h1 { font: 700 clamp(2.3rem, 3.6vw, 3.6rem)/1 var(--display); letter-spacing: -.03em; margin: 0; text-wrap: balance; }
+  h2 { font: 700 clamp(1.35rem, 1.9vw, 1.8rem)/1.12 var(--display); letter-spacing: -.012em; margin: 0 0 8px; text-wrap: balance; }
+  .role { font: 500 1.05rem/1.4 var(--display); color: var(--amber); margin: 14px 0 0; }
+  .where { font: 12px/1.7 var(--mono); color: var(--muted); margin: 10px 0 0; }
+  .lede { color: #c7d2cb; margin: 0; }
+  .sub { font: 12px/1.5 var(--mono); color: var(--muted); margin: 0 0 14px; }
+  .tools { font: 12px/1.7 var(--mono); color: var(--mint); margin: 0 0 14px; }
+  ul.points { margin: 0; padding-left: 1.05em; display: grid; gap: 9px; color: #c7d2cb; font-size: .93rem; }
+  ul.points li::marker { color: var(--amber); }
+  .stats { display: grid; gap: 10px; margin: 0 0 14px; }
+  .stat { border-left: 2px solid var(--line); padding: 4px 0 4px 14px; }
+  .stat b { display: block; font: 700 1.6rem/1 var(--display); font-variant-numeric: tabular-nums; }
+  .stat b i { font-style: normal; }
+  .stat b.red { color: var(--red); } .stat b.mint { color: var(--mint); } .stat b.amber { color: var(--amber); }
+  .stat span { font: 11px/1.45 var(--mono); color: var(--muted); display: block; margin-top: 6px; }
+  .note { font-size: .84rem; color: var(--muted); margin: 14px 0 0; }
+  .legend { font: 11px/1.5 var(--mono); color: var(--muted); margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+  .legend i { font-style: normal; } .legend .a { color: var(--amber); } .legend .r { color: var(--red); } .legend .m { color: var(--mint); }
+  .repo { display: inline-block; margin-top: 4px; font: 600 13px/1.3 var(--mono); color: var(--amber); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 3px; word-break: break-all; }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+  .btn { font: 600 14px/1 var(--body); text-decoration: none; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--line); background: rgba(6,11,9,.6); }
+  .btn.primary { background: var(--amber); color: #1b1309; border-color: var(--amber); }
+  dl.kv { margin: 0; display: grid; gap: 12px; }
+  dl.kv dt { font: 600 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  dl.kv dd { margin: 3px 0 0; color: #c7d2cb; font-size: .93rem; }
+  .edu h3 { font: 700 1.1rem/1.3 var(--display); margin: 0; }
+  .edu p { margin: 4px 0 0; color: #c7d2cb; font-size: .93rem; }
+  .edu .sub { margin: 4px 0 0; }
+  .edu .course { margin-top: 12px; }
+  .sec.contact { min-height: 100vh; }
+  .email { display: inline-block; font: 600 15px/1 var(--mono); user-select: all; padding: 13px 16px; border: 1px dashed var(--line); border-radius: 10px; word-break: break-all; }
+  .contact .cta { margin-top: 14px; }
+  .contact .email { margin-top: 18px; }
+  footer.foot { position: relative; z-index: 2; text-align: center; padding: 20px 16px 130px; font: 11px/1.6 var(--mono); color: var(--muted); opacity: .7; }
+  .me h3 { font: 700 1.1rem/1.3 var(--display); margin: 0 0 8px; }
+  .me p:not(.path) { color: #c7d2cb; margin: 0; font-size: .93rem; }
+  .tags { list-style: none; padding: 0; margin: 14px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
+  .me .social { margin-top: 14px; font: 12px/1.6 var(--mono); color: var(--muted); }
+  .me .social a { color: var(--amber); text-decoration: none; border-bottom: 1px solid rgba(242,179,102,.4); }
+  .tags li { font: 500 12px/1 var(--mono); color: var(--amber); border: 1px solid rgba(242,179,102,.35); border-radius: 999px; padding: 7px 11px; }
+  .no-webgl #lab { display: none; }
+
+  /* below 1100px: object in the top half, one glass panel underneath */
+  @media (max-width: 1099px) {
+    .scrim { background: linear-gradient(to bottom, transparent 30%, rgba(4,6,5,.55) 60%, rgba(4,6,5,.85) 100%); }
+    .sec { align-items: flex-end; min-height: 135vh; padding-bottom: 170px; }
+    .sec.hero { min-height: 100vh; }
+    .sec.contact { min-height: 150vh; }
+    .cols { flex-direction: column; align-items: stretch; gap: 18px; max-width: 620px; margin-inline: auto;
+      background: var(--glass); border: 1px solid var(--line); border-radius: 16px; padding: 24px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    .col { width: auto; }
+    .col.r { padding-top: 16px; border-top: 1px solid var(--line); }
+    .stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .hero .cols { background: linear-gradient(to top, rgba(4,6,5,.94) 70%, rgba(4,6,5,0)); border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 40px 4px 8px; }
+    .hero .col.r { border: 0; padding-top: 0; }
+    .nav, .counter { display: none; }
+  }
+  @media (max-width: 760px) {
+    .meta span:last-child, .progress, .kbd { display: none; }
+    .dock { width: calc(100vw - 32px); }
+    #term-out { min-height: 4.5em; max-height: 6em; }
+    .cols { padding: 20px; }
+  }
+</style>
+
+<canvas id="lab" aria-hidden="true"></canvas>
+<div class="scrim" aria-hidden="true"></div>
+<div class="cursor" data-cursor aria-hidden="true"><span>0000,0000</span></div>
+
+<header class="top">
+  <a class="brand" href="#top">minh@catlab<b>:~$</b></a>
+  <nav class="nav" aria-label="Sections">
+    <a data-nav href="#top">whoami</a><a data-nav href="#about">summary</a><a data-nav href="#fileless">fileless</a><a data-nav href="#threatlens">threatlens</a><a data-nav href="#sentinel">sentinel</a><a data-nav href="#skills">skills</a><a data-nav href="#contact">contact</a>
+  </nav>
+  <div class="meta"><span data-state>cat: booting</span><span data-clock>--:--:-- GMT+7</span></div>
+</header>
+
+<main>
+  <!-- HERO: name on the left, the cat in the middle, how to reach me on the right -->
+  <section class="sec hero" id="top" aria-labelledby="name">
+    <div class="cols">
+      <div class="col">
+        <p class="path">whoami</p>
+        <h1 id="name" lang="vi" data-scramble>Nguyễn Tuấn Minh</h1>
+        <p class="role">SOC / Blue Team Intern</p>
+        <p class="where">Ho Chi Minh City · Information Assurance, FPT University</p>
+      </div>
+      <div class="col r">
+        <p class="lede">Third-year student looking for a SOC / Blue Team internship. Three projects below, each with its code on GitHub.</p>
+        <div class="cta">
+          <a class="btn primary" href="#about">Scroll the lab</a>
+          <a class="btn" href="https://github.com/ntmingis" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
-
-        <figure class="device" id="device">
-          <div class="bezel">
-            <div class="titlebar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">minh@cyberworld: ~/cat — zsh — 80×24</span></div>
-            <div class="screen" id="screen">
-              <canvas aria-hidden="true"></canvas>
-              <form class="prompt" id="term" autocomplete="off">
-                <label for="cmd" class="ps1">minh@cyberworld:~$</label>
-                <input id="cmd" name="cmd" type="text" spellcheck="false" autocapitalize="off" maxlength="40" placeholder="type help" aria-describedby="cmd-help">
-              </form>
-              <ol class="out" id="out" aria-live="polite"></ol>
-              <p id="cmd-help" class="visually-hidden">Commands: help, whoami, study, stop, sleep, wake, auto, schedule, pounce, clear.</p>
-            </div>
-            <div class="status" aria-hidden="true">
-              <span class="seg-a">[0] cat</span>
-              <span class="seg-b">state: <span id="state">idle</span></span>
-              <span class="grow"></span>
-              <span class="right"><span class="gl"><span id="glyphs">0</span> glyphs · </span><span class="clk"><span id="clock">--:--</span> GMT+7</span></span>
-            </div>
-          </div>
-          <figcaption class="visually-hidden">A black cat drawn by falling green code sits inside a terminal window. It studies from noon to 10 pm and sleeps at night, Vietnam time.</figcaption>
-          <div class="hero-controls">
-            <div class="seg" role="group" aria-label="Cat schedule">
-              <button type="button" id="s-auto" aria-pressed="true">Auto</button>
-              <button type="button" id="s-awake" aria-pressed="false">Awake</button>
-              <button type="button" id="s-study" aria-pressed="false">Study</button>
-              <button type="button" id="s-sleep" aria-pressed="false">Sleep</button>
-            </div>
-            <button type="button" class="pause" id="pause" aria-pressed="false">Pause</button>
-          </div>
-        </figure>
+        <p class="note">The cat is drawn from thousands of terminal glyphs. Move the cursor through it, click it, or press <code>/</code> and type <code>help</code>.</p>
       </div>
-      <div class="laser" aria-hidden="true"></div>
-    </section>
+    </div>
+  </section>
 
-    <!-- PROJECTS: what I did and where the code is -->
-    <section id="projects" class="section" aria-labelledby="projects-title">
-      <div class="section-head">
-        <p class="eyebrow">~/projects</p>
-        <h2 id="projects-title">Projects</h2>
+  <!-- SUMMARY + EDUCATION (CV sections 1–2): the cat unravels into a fiber bundle -->
+  <section class="sec" id="about" aria-labelledby="h-about">
+    <div class="cols">
+      <div class="col">
+        <p class="path">summary.txt</p>
+        <h2 id="h-about" data-scramble>Summary</h2>
+        <p class="lede">Third-year Information Assurance student seeking a SOC / Blue Team internship. Coursework in networking, cryptography, malware analysis and digital forensics, plus lab work testing whether runtime detections on Linux and containers actually catch attacks. Eager to learn alert triage, SIEM monitoring and incident response in a real SOC.</p>
       </div>
-
-      <div class="projects">
-        <article class="card proj">
-          <header class="proj-head">
-            <h3>Detecting fileless execution in Docker containers</h3>
-            <p class="proj-meta">Course project (IAM302) · 2026</p>
-          </header>
-          <p class="proj-tools">Falco · auditd · Docker · Python · Bash</p>
-          <ul class="items">
-            <li>Tested whether default runtime rules catch fileless (in-memory) execution in containers, using Falco (eBPF) for container-aware monitoring and auditd as a second log source.</li>
-            <li>Confirmed 2 bypasses of Falco's default memfd rule (0 alerts in 5/5 runs each); custom rules detected 5/8 independent test variants vs. 1/8 for the default ruleset (small sample, one lab VM, harmless payloads).</li>
-            <li>Published raw alerts, scripts and a SHA-256 manifest so the results can be reproduced. Built with AI coding assistance, disclosed in the report.</li>
-          </ul>
-          <p class="proj-link"><a class="btn" href="https://github.com/ntmingis/iam302-falco-fileless" target="_blank" rel="noopener noreferrer">GitHub repository</a></p>
-        </article>
-
-        <article class="card proj">
-          <header class="proj-head">
-            <h3>ThreatLens: file and URL risk scanner</h3>
-            <p class="proj-meta">Self-study project, v0.1 · 11/2026</p>
-          </header>
-          <p class="proj-tools">Python · FastAPI · ClamAV · PyMuPDF</p>
-          <ul class="items">
-            <li>Static triage tool for suspicious attachments and links, a common phishing entry point, so a file can be checked without uploading internal documents to public services.</li>
-            <li>Combines offline ClamAV signatures with PDF, Office and ZIP inspection (true file type, hidden link destinations, macros, remote templates, zip bombs) into explainable verdicts that never label a file "safe".</li>
-            <li>Parses untrusted files in a resource-limited worker; tested with generated fixtures and the EICAR test string only. Static analysis only; AI-assisted.</li>
-          </ul>
-          <p class="proj-link"><a class="btn" href="https://github.com/ntmingis/threatlens" target="_blank" rel="noopener noreferrer">GitHub repository</a></p>
-        </article>
-
-        <article class="card proj">
-          <header class="proj-head">
-            <h3>SentinelAI: evaluating a local AI investigation agent and detection rules</h3>
-            <p class="proj-meta">Extension of the IAM302 project, project owner · 2026 – present</p>
-          </header>
-          <p class="proj-tools">Python · Ollama · Falco · auditd · Isolation Forest</p>
-          <ul class="items">
-            <li>Tested whether a locally hosted LLM agent (llama3.1:8b, qwen3:8b, gemma3:12b) can help investigate alerts without sending logs outside the company; one configuration cut obeyed injected instructions from 1.5% to 0% and raised usefulness from 0.30 to 0.65, but relayed more attacker-planted data (4.6% to 21.6%).</li>
-            <li>Compared rules with unsupervised ML on 8 independent fileless variants: a 10-indicator rule caught 6/8, Isolation Forest 1/8, because its anomaly score tracked process-execution volume rather than malicious behaviour.</li>
-            <li>Found that Falco flagged 0/20 runs of four attacker-agent behaviours while auditd recorded the needed exec events in all 11 runs with complete logs, so the gap is in the rules, not the telemetry.</li>
-          </ul>
-          <p class="note">Preregistered tests, single-use holdouts, small samples, harmless payloads; code largely AI-written and reviewed by me. Repository private while v1.0 is prepared.</p>
-        </article>
+      <div class="col r edu">
+        <p class="path">education</p>
+        <h3>FPT University</h3>
+        <p>Bachelor's Degree in Information Assurance</p>
+        <p class="sub">Ho Chi Minh City · GPA 7.7/10 (current)</p>
+        <p class="course"><strong>Relevant coursework:</strong> Introduction to Information Security, Networking, Applied Cryptography, Malware Analysis &amp; Reverse Engineering, Digital Forensics, Ethical Hacking, OS &amp; Database Security</p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- SKILLS -->
-    <section id="skills" class="section" aria-labelledby="skills-title">
-      <div class="section-head">
-        <p class="eyebrow">~/skills</p>
-        <h2 id="skills-title">Technical skills</h2>
-      </div>
-      <dl class="card skills">
-        <div><dt>Monitoring &amp; detection</dt><dd>Wazuh (lab deployment, alert review), Falco, auditd, MITRE ATT&amp;CK mapping, Sigma rule format (basic)</dd></div>
-        <div><dt>Network &amp; analysis</dt><dd>Wireshark, Nmap, TCP/IP fundamentals, ClamAV, Burp Suite (coursework)</dd></div>
-        <div><dt>Systems &amp; scripting</dt><dd>Linux (Ubuntu), Docker, VMware, Python, Bash</dd></div>
-        <div><dt>AI security</dt><dd>Local LLM evaluation (Ollama), indirect prompt-injection testing, OWASP Top 10 for LLM Applications</dd></div>
-        <div><dt>Languages</dt><dd>Vietnamese (native); English: technical reading and report writing, basic spoken communication</dd></div>
-      </dl>
-    </section>
-
-    <!-- EDUCATION -->
-    <section id="education" class="section" aria-labelledby="edu-title">
-      <div class="section-head">
-        <p class="eyebrow">~/education</p>
-        <h2 id="edu-title">Education</h2>
-      </div>
-      <div class="card edu-card">
-        <div class="edu-row"><h3>FPT University, Ho Chi Minh City</h3><span class="proj-meta">09/2022 – expected 2027</span></div>
-        <p class="proj-meta">Bachelor's degree in Information Assurance</p>
-        <p><strong>Relevant coursework:</strong> Introduction to Information Security, Networking, Applied Cryptography, Malware Analysis &amp; Reverse Engineering, Digital Forensics, Ethical Hacking, OS &amp; Database Security</p>
-      </div>
-      <div class="card certs" data-certs hidden>
-        <h3>Certifications</h3>
-        <ul class="items" data-cert-list></ul>
-      </div>
-    </section>
-
-    <!-- CONTACT -->
-    <section id="contact" class="section" aria-labelledby="contact-title">
-      <div class="card contact">
-        <p class="eyebrow">~/contact</p>
-        <h2 id="contact-title">Contact</h2>
-        <p>Looking for a SOC / Blue Team internship. Happy to walk through any of the projects above.</p>
-        <ul class="contact-links">
-          <li><a class="btn btn-primary" data-field="email" hidden>Email</a></li>
-          <li><a class="btn" data-field="linkedin" target="_blank" rel="noopener noreferrer" hidden>LinkedIn</a></li>
-          <li><a class="btn" data-field="github" target="_blank" rel="noopener noreferrer" hidden>GitHub</a></li>
-          <li><a class="btn" data-field="cv" target="_blank" rel="noopener noreferrer" hidden>CV (PDF)</a></li>
-        </ul>
-        <ul class="contact-links contact-social">
-          <li><a class="link" data-field="facebook" target="_blank" rel="noopener noreferrer" hidden>Facebook</a></li>
-          <li><a class="link" data-field="instagram" target="_blank" rel="noopener noreferrer" hidden>Instagram</a></li>
+  <section class="sec" id="fileless" aria-labelledby="h-fileless">
+    <div class="cols">
+      <div class="col">
+        <p class="path">projects/fileless-docker</p>
+        <h2 id="h-fileless" data-scramble>Detecting Fileless Execution in Docker Containers</h2>
+        <p class="sub">Course project (IAM302) · 2026</p>
+        <ul class="points">
+          <li>Evaluated whether default runtime rules catch fileless (in-memory) execution in containers, an attack that leaves no file for antivirus to scan; used Falco (eBPF) for container-aware syscall monitoring and auditd as an independent second log source.</li>
+          <li>Confirmed 2 bypasses of Falco's default memfd rule (0 alerts in 5/5 runs each); custom rules detected 5/8 independent test variants vs. 1/8 for the default ruleset (small sample, one lab VM, benign payloads).</li>
+          <li>Published raw alerts, scripts and a SHA-256 manifest so results can be reproduced and checked. Built with AI coding assistance, disclosed in the report.</li>
         </ul>
       </div>
-    </section>
-  </main>
+      <div class="col r">
+        <p class="tools">Falco · auditd · Docker · Python · Bash</p>
+        <div class="stats">
+          <div class="stat"><b class="red" data-count="2">2</b><span>bypasses of the default memfd rule (0 alerts in 5/5 runs each)</span></div>
+          <div class="stat"><b class="mint"><i data-count="5">5</i>/8 <small>vs</small> 1/8</b><span>independent variants detected: custom rules vs. default ruleset</span></div>
+        </div>
+        <a class="repo" href="https://github.com/ntmingis/iam302-falco-fileless" target="_blank" rel="noopener noreferrer">github.com/ntmingis/iam302-falco-fileless</a>
+        <p class="legend">In the scene: a container, its image layers, an in-memory payload <i class="r">(red)</i> and a scan ring <i class="a">(amber)</i>. Illustration, not data.</p>
+      </div>
+    </div>
+  </section>
 
-  <footer class="footer">
-    <p><span class="ps1">$</span> static site · no trackers · no cookies · CSP <code>default-src 'none'</code></p>
-  </footer>
+  <section class="sec" id="threatlens" aria-labelledby="h-threatlens">
+    <div class="cols">
+      <div class="col">
+        <p class="path">projects/threatlens</p>
+        <h2 id="h-threatlens" data-scramble>ThreatLens – File and URL Risk Scanner</h2>
+        <p class="sub">Self-study project, v0.1 · 11/2026</p>
+        <ul class="points">
+          <li>Built a static triage tool for suspicious attachments and links, a common phishing entry point, so a file can be checked without uploading internal documents to public services.</li>
+          <li>Combined offline ClamAV signatures with PDF, Office and ZIP inspection (true file type, hidden link destinations, macros, remote templates, zip bombs) into explainable verdicts that never label a file "safe".</li>
+          <li>Parsed untrusted files in a resource-limited worker; tested with generated fixtures and the EICAR test string only. Static analysis only; AI-assisted.</li>
+        </ul>
+      </div>
+      <div class="col r">
+        <p class="tools">Python · FastAPI · ClamAV · PyMuPDF</p>
+        <a class="repo" href="https://github.com/ntmingis/threatlens" target="_blank" rel="noopener noreferrer">github.com/ntmingis/threatlens</a>
+        <p class="legend">In the scene: a document whose link text hides another destination <i class="r">(red line)</i>, read by a sliding lens <i class="a">(amber)</i>. Illustration, not data.</p>
+      </div>
+    </div>
+  </section>
 
-  <script src="js/config.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/hero.js"></script>
-</body>
-</html>
+  <section class="sec" id="sentinel" aria-labelledby="h-sentinel">
+    <div class="cols">
+      <div class="col">
+        <p class="path">projects/sentinelai</p>
+        <h2 id="h-sentinel" data-scramble>SentinelAI – Evaluating a Local AI Investigation Agent and Detection Rules</h2>
+        <p class="sub">Extension of the IAM302 project, project owner · 2026 – Present</p>
+        <ul class="points">
+          <li>Tested whether a locally hosted LLM agent (llama3.1:8b, qwen3:8b, gemma3:12b) can help investigate alerts without sending logs outside the company; one configuration cut obeyed injected instructions from 1.5% to 0% and raised usefulness from 0.30 to 0.65, but relayed more attacker-planted data (4.6% to 21.6%).</li>
+          <li>Compared rules with unsupervised ML on 8 independent fileless variants: a 10-indicator rule caught 6/8, Isolation Forest 1/8, as its anomaly score tracked process-execution volume (ρ = 0.991), not malice.</li>
+          <li>Found that Falco flagged 0/20 runs of four attacker-agent behaviours while auditd recorded the needed exec events in all 11 runs with complete logs, so the gap lies in rules, not telemetry.</li>
+        </ul>
+      </div>
+      <div class="col r">
+        <p class="tools">Python · Ollama · Falco · auditd · Isolation Forest</p>
+        <div class="stats">
+          <div class="stat"><b class="mint">1.5% → 0%</b><span>injected instructions obeyed (one configuration)</span></div>
+          <div class="stat"><b class="red">4.6% → 21.6%</b><span>attacker-planted data relayed: the trade-off</span></div>
+          <div class="stat"><b class="amber">6/8 <small>vs</small> 1/8</b><span>fileless variants caught: 10-indicator rule vs. Isolation Forest</span></div>
+        </div>
+        <a class="repo" href="https://github.com/ntmingis/sentinelai" target="_blank" rel="noopener noreferrer">github.com/ntmingis/sentinelai</a>
+        <p class="note">Preregistered tests, single-use holdouts, small samples, benign payloads; code largely AI-written, reviewed by owner. Code Apache-2.0, data CC-BY-4.0.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="skills" aria-labelledby="h-skills">
+    <div class="cols">
+      <div class="col">
+        <p class="path">skills.txt</p>
+        <h2 id="h-skills" data-scramble>Technical Skills</h2>
+        <dl class="kv">
+          <div><dt>Monitoring &amp; Detection</dt><dd>Wazuh (lab deployment, alert review), Falco, auditd, MITRE ATT&amp;CK mapping, Sigma rule format (basic)</dd></div>
+          <div><dt>Network &amp; Analysis</dt><dd>Wireshark, Nmap, TCP/IP fundamentals, ClamAV, Burp Suite (coursework)</dd></div>
+        </dl>
+      </div>
+      <div class="col r">
+        <dl class="kv">
+          <div><dt>Systems &amp; Scripting</dt><dd>Linux (Ubuntu), Docker, VMware, Python, Bash</dd></div>
+          <div><dt>AI Security</dt><dd>Local LLM evaluation (Ollama), indirect prompt-injection testing, OWASP Top 10 for LLM Applications</dd></div>
+          <div><dt>Languages</dt><dd>Vietnamese: Native · English: technical documentation reading; technical report writing; basic spoken communication</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec contact" id="contact" aria-labelledby="h-contact">
+    <div class="cols">
+      <div class="col">
+        <p class="path">contact.sh</p>
+        <h2 id="h-contact" data-scramble>The cat is asleep. I'm not.</h2>
+        <p class="lede">Looking for a SOC / Blue Team internship in Ho Chi Minh City. Happy to walk through any of the projects above.</p>
+        <span class="email">nguyenminh2211204@gmail.com</span>
+        <div class="cta"><a class="btn" href="https://github.com/ntmingis" target="_blank" rel="noopener noreferrer">github.com/ntmingis</a></div>
+      </div>
+      <div class="col r me">
+        <p class="path">off-the-clock</p>
+        <h3 id="h-me">A bit about me</h3>
+        <p>Away from the terminal I go on long motorbike road trips (<i lang="vi">phượt</i>), play games, and listen to music and podcasts.</p>
+        <ul class="tags" aria-label="Hobbies"><li>road trips</li><li>games</li><li>music</li><li>podcasts</li></ul>
+        <p class="social"><a href="https://www.facebook.com/ntming24/" target="_blank" rel="noopener noreferrer">facebook</a> · <a href="https://www.instagram.com/tnmingis/" target="_blank" rel="noopener noreferrer">instagram</a></p>
+      </div>
+    </div>
+  </section>
+  <footer class="foot">static site · 3D drawn in code · no tracking</footer>
+</main>
+
+<div class="dock collapsed" role="region" aria-label="Lab terminal">
+  <div class="dock-bar"><i></i><i></i><i></i><span>minh@catlab: ~/cat — zsh</span></div>
+  <ol id="term-out" aria-live="polite"></ol>
+  <form id="term" autocomplete="off">
+    <label for="term-in">$</label>
+    <input id="term-in" name="cmd" type="text" spellcheck="false" autocapitalize="off" maxlength="48" placeholder="type help">
+    <span class="kbd" aria-hidden="true">/</span>
+  </form>
+  <div class="seg" role="group" aria-label="Cat mode">
+    <button type="button" id="m-auto" data-mode="auto" aria-pressed="true">auto</button>
+    <button type="button" id="m-awake" data-mode="awake" aria-pressed="false">awake</button>
+    <button type="button" id="m-study" data-mode="study" aria-pressed="false">study</button>
+    <button type="button" id="m-sleep" data-mode="sleep" aria-pressed="false">sleep</button>
+  </div>
+</div>
+<div class="counter" data-counter aria-hidden="true"><b>01</b> / 07 whoami</div>
+<div class="progress" data-progress aria-hidden="true">[--------------------]   0%</div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/ScrambleTextPlugin.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script type="module" src="catlab.js"></script>
+
+</body></html>
