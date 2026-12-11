@@ -1,187 +1,65 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Cat Lab</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
-<style>
-  /* Layout: one fixed 3D lab behind the page, the object always in the middle. Text lives in two narrow columns
-     at the screen edges (below 1100px it stacks under the object). Content mirrors the CV word for word. */
-  :root {
-    --void: #040605;
-    --glass: rgba(6, 11, 9, 0.72);
-    --line: rgba(127, 215, 166, 0.16);
-    --text: #e9efe9;
-    --muted: #8e9e95;
-    --mint: #7fd7a6;
-    --amber: #f2b366;     /* the fiber tips, links, the cursor */
-    --red: #ff6b81;
-    --display: "Space Grotesk", "Inter", system-ui, sans-serif;
-    --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
-    --col: clamp(300px, 26vw, 380px);
-    --edge: clamp(24px, 3.2vw, 56px);
-    color-scheme: dark;
-  }
-  * { box-sizing: border-box; }
-  html.lenis, html.lenis body { height: auto; }
-  body { background: var(--void); color: var(--text); font: 15px/1.6 var(--body); overflow-x: hidden; }
-  a { color: inherit; }
-  :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
-  #lab { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
-  /* darken only the edges, where the text is; the middle stays clear for the object */
-  .scrim { position: fixed; inset: 0; pointer-events: none; z-index: 1;
-    background: linear-gradient(90deg, rgba(4,6,5,.82) 0, rgba(4,6,5,.35) 24%, transparent 34%, transparent 66%, rgba(4,6,5,.35) 76%, rgba(4,6,5,.82) 100%),
-                radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%); }
-
-  /* ---------- fixed chrome ---------- */
-  .top { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 18px;
-    padding: calc(14px + env(safe-area-inset-top, 0px)) max(var(--edge), env(safe-area-inset-right, 0px)) 14px max(var(--edge), env(safe-area-inset-left, 0px));
-    font: 500 12px/1 var(--mono); }
-  .brand { color: var(--mint); text-decoration: none; font-weight: 600; }
-  .brand b { color: var(--muted); font-weight: 400; }
-  .nav { display: flex; gap: 16px; margin-inline: auto; }
-  .nav a { color: var(--muted); text-decoration: none; }
-  .nav a.on, .nav a:hover { color: var(--amber); }
-  .meta { color: var(--muted); display: flex; gap: 14px; }
-  .meta span:first-child { color: var(--mint); }
-
-  .dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 5;
-    width: min(460px, calc(100vw - 32px)); font: 13px/1.5 var(--mono); background: var(--glass); border: 1px solid var(--line);
-    border-radius: 12px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); overflow: hidden; transition: box-shadow .3s; }
-  .dock-bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; }
-  .dock-bar i { width: 9px; height: 9px; border-radius: 50%; background: #ff5f57; display: inline-block; }
-  .dock-bar i:nth-child(2) { background: #febc2e; } .dock-bar i:nth-child(3) { background: #28c840; }
-  .dock-bar span { margin-left: 6px; }
-  #term-out { list-style: none; margin: 0; padding: 10px 12px 2px; min-height: 7.2em; max-height: 12em; overflow: hidden; color: #c9e8d7; white-space: pre-wrap; word-break: break-word; }
-  #term-out .cmd { color: var(--mint); } #term-out .ok { color: var(--amber); } #term-out .err { color: var(--red); }
-  #term-out .typing::after { content: "▌"; color: var(--mint); }
-  #term { display: flex; gap: 8px; padding: 6px 12px 10px; align-items: center; }
-  .dock.collapsed .dock-bar, .dock.collapsed .seg { display: none; }
-  .dock.collapsed #term-out { min-height: 0; padding-top: 8px; }
-  .dock.collapsed #term-out li:not(:last-child) { display: none; }
-  .dock.collapsed #term-out li:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dock:not(.collapsed) { box-shadow: 0 20px 60px rgba(0,0,0,.6); }
-  .kbd { margin-left: auto; color: var(--muted); font-size: 11px; border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; }
-  #term label { color: var(--mint); white-space: nowrap; }
-  #term-in { flex: 1; min-width: 0; background: transparent; border: 0; color: var(--text); font: inherit; outline: none; }
-  .seg { display: flex; gap: 4px; padding: 0 12px 10px; flex-wrap: wrap; }
-  .seg button { font: 500 11px/1 var(--mono); color: var(--muted); background: rgba(127,215,166,.06); border: 1px solid var(--line); padding: 6px 9px; border-radius: 999px; cursor: pointer; }
-  .seg button[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: #1b1309; }
-  .progress { position: fixed; right: max(var(--edge), env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 5; font: 12px/1 var(--mono); color: var(--muted); white-space: pre; }
-  .counter { position: fixed; left: max(var(--edge), env(safe-area-inset-left, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 5; font: 12px/1 var(--mono); color: var(--muted); }
-  .counter b { color: var(--amber); font-weight: 600; }
-
-  .cursor { position: fixed; left: 0; top: 0; z-index: 9; pointer-events: none; width: 26px; height: 26px; margin: -13px 0 0 -13px; display: none; }
-  .has-cursor .cursor { display: block; }
-  .has-cursor, .has-cursor a, .has-cursor button { cursor: none; }
-  .has-cursor input { cursor: text; }
-  .cursor::before, .cursor::after { content: ""; position: absolute; background: var(--amber); }
-  .cursor::before { left: 12px; top: 0; width: 2px; height: 26px; } .cursor::after { top: 12px; left: 0; height: 2px; width: 26px; }
-  .cursor span { position: absolute; left: 22px; top: 20px; font: 10px/1 var(--mono); color: var(--amber); white-space: nowrap; }
-  .cursor.link { transform: rotate(45deg) scale(1.3); transition: transform .2s; }
-
-  /* ---------- scrolling story: two edge columns per section ---------- */
-  main { position: relative; z-index: 2; }
-  .sec { min-height: 125vh; display: flex; align-items: center; padding: 110px max(var(--edge), env(safe-area-inset-right, 0px)) 110px max(var(--edge), env(safe-area-inset-left, 0px)); }
-  .cols { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
-  .col { width: var(--col); }
-  .col.r { text-align: left; }
-  .path { font: 500 12px/1 var(--mono); color: var(--mint); letter-spacing: .04em; margin: 0 0 14px; }
-  .path::before { content: "~/"; color: var(--muted); }
-  h1 { font: 700 clamp(2.3rem, 3.6vw, 3.6rem)/1 var(--display); letter-spacing: -.03em; margin: 0; text-wrap: balance; }
-  h2 { font: 700 clamp(1.35rem, 1.9vw, 1.8rem)/1.12 var(--display); letter-spacing: -.012em; margin: 0 0 8px; text-wrap: balance; }
-  .role { font: 500 1.05rem/1.4 var(--display); color: var(--amber); margin: 14px 0 0; }
-  .where { font: 12px/1.7 var(--mono); color: var(--muted); margin: 10px 0 0; }
-  .lede { color: #c7d2cb; margin: 0; }
-  .sub { font: 12px/1.5 var(--mono); color: var(--muted); margin: 0 0 14px; }
-  .tools { font: 12px/1.7 var(--mono); color: var(--mint); margin: 0 0 14px; }
-  ul.points { margin: 0; padding-left: 1.05em; display: grid; gap: 9px; color: #c7d2cb; font-size: .93rem; }
-  ul.points li::marker { color: var(--amber); }
-  .stats { display: grid; gap: 10px; margin: 0 0 14px; }
-  .stat { border-left: 2px solid var(--line); padding: 4px 0 4px 14px; }
-  .stat b { display: block; font: 700 1.6rem/1 var(--display); font-variant-numeric: tabular-nums; }
-  .stat b i { font-style: normal; }
-  .stat b.red { color: var(--red); } .stat b.mint { color: var(--mint); } .stat b.amber { color: var(--amber); }
-  .stat span { font: 11px/1.45 var(--mono); color: var(--muted); display: block; margin-top: 6px; }
-  .note { font-size: .84rem; color: var(--muted); margin: 14px 0 0; }
-  .legend { font: 11px/1.5 var(--mono); color: var(--muted); margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
-  .legend i { font-style: normal; } .legend .a { color: var(--amber); } .legend .r { color: var(--red); } .legend .m { color: var(--mint); }
-  .repo { display: inline-block; margin-top: 4px; font: 600 13px/1.3 var(--mono); color: var(--amber); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 3px; word-break: break-all; }
-  .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
-  .btn { font: 600 14px/1 var(--body); text-decoration: none; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--line); background: rgba(6,11,9,.6); }
-  .btn.primary { background: var(--amber); color: #1b1309; border-color: var(--amber); }
-  dl.kv { margin: 0; display: grid; gap: 12px; }
-  dl.kv dt { font: 600 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  dl.kv dd { margin: 3px 0 0; color: #c7d2cb; font-size: .93rem; }
-  .edu h3 { font: 700 1.1rem/1.3 var(--display); margin: 0; }
-  .edu p { margin: 4px 0 0; color: #c7d2cb; font-size: .93rem; }
-  .edu .sub { margin: 4px 0 0; }
-  .edu .course { margin-top: 12px; }
-  .sec.contact { min-height: 100vh; }
-  .email { display: inline-block; font: 600 15px/1 var(--mono); user-select: all; padding: 13px 16px; border: 1px dashed var(--line); border-radius: 10px; word-break: break-all; }
-  .contact .cta { margin-top: 14px; }
-  .contact .email { margin-top: 18px; }
-  footer.foot { position: relative; z-index: 2; text-align: center; padding: 20px 16px 130px; font: 11px/1.6 var(--mono); color: var(--muted); opacity: .7; }
-  .me h3 { font: 700 1.1rem/1.3 var(--display); margin: 0 0 8px; }
-  .me p:not(.path) { color: #c7d2cb; margin: 0; font-size: .93rem; }
-  .tags { list-style: none; padding: 0; margin: 14px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
-  .me .social { margin-top: 14px; font: 12px/1.6 var(--mono); color: var(--muted); }
-  .me .social a { color: var(--amber); text-decoration: none; border-bottom: 1px solid rgba(242,179,102,.4); }
-  .tags li { font: 500 12px/1 var(--mono); color: var(--amber); border: 1px solid rgba(242,179,102,.35); border-radius: 999px; padding: 7px 11px; }
-  .no-webgl #lab { display: none; }
-
-  /* below 1100px: object in the top half, one glass panel underneath */
-  @media (max-width: 1099px) {
-    .scrim { background: linear-gradient(to bottom, transparent 30%, rgba(4,6,5,.55) 60%, rgba(4,6,5,.85) 100%); }
-    .sec { align-items: flex-end; min-height: 135vh; padding-bottom: 170px; }
-    .sec.hero { min-height: 100vh; }
-    .sec.contact { min-height: 150vh; }
-    .cols { flex-direction: column; align-items: stretch; gap: 18px; max-width: 620px; margin-inline: auto;
-      background: var(--glass); border: 1px solid var(--line); border-radius: 16px; padding: 24px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-    .col { width: auto; }
-    .col.r { padding-top: 16px; border-top: 1px solid var(--line); }
-    .stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-    .hero .cols { background: linear-gradient(to top, rgba(4,6,5,.94) 70%, rgba(4,6,5,0)); border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 40px 4px 8px; }
-    .hero .col.r { border: 0; padding-top: 0; }
-    .nav, .counter { display: none; }
-  }
-  @media (max-width: 760px) {
-    .meta span:last-child, .progress, .kbd { display: none; }
-    .dock { width: calc(100vw - 32px); }
-    #term-out { min-height: 4.5em; max-height: 6em; }
-    .cols { padding: 20px; }
-  }
-</style>
-
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Nguyễn Tuấn Minh · SOC / Blue Team Intern</title>
+  <meta name="description" content="Nguyễn Tuấn Minh, Information Assurance student at FPT University looking for a SOC / Blue Team internship. Projects on runtime detection in containers, file and URL triage, and evaluating a local AI investigation agent.">
+  <meta name="theme-color" content="#040605">
+  <link rel="canonical" href="https://ntmingis.github.io/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ntmingis.github.io/">
+  <meta property="og:title" content="Nguyễn Tuấn Minh · SOC / Blue Team Intern">
+  <meta property="og:description" content="SOC / Blue Team internship candidate. Projects and GitHub links.">
+  <meta property="og:image" content="https://ntmingis.github.io/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <noscript><link rel="stylesheet" href="css/noscript.css"></noscript>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<!-- boot screen: shows the real build steps while the 3D scene is prepared (about a second); hidden without JavaScript -->
+<canvas class="matrix" data-matrix aria-hidden="true"></canvas>
+<script src="js/matrix.js"></script>
+<div class="boot" data-boot aria-hidden="true">
+  <div class="boot-inner">
+    <p class="boot-cmd">minh@catlab:~$ ./boot</p>
+    <ol class="boot-log" data-boot-log></ol>
+    <div class="boot-bar"><i data-boot-bar></i></div>
+  </div>
+</div>
 <canvas id="lab" aria-hidden="true"></canvas>
 <div class="scrim" aria-hidden="true"></div>
 <div class="cursor" data-cursor aria-hidden="true"><span>0000,0000</span></div>
 
 <header class="top">
-  <a class="brand" href="#top">minh@catlab<b>:~$</b></a>
+  <!-- logo: NTm, the m wears the cat's ears; the caret is the terminal prompt -->
+  <a class="brand" href="#top" aria-label="Nguyễn Tuấn Minh, back to top">NT<span class="m">m</span><i class="caret" aria-hidden="true"></i></a>
   <nav class="nav" aria-label="Sections">
     <a data-nav href="#top">whoami</a><a data-nav href="#about">summary</a><a data-nav href="#fileless">fileless</a><a data-nav href="#threatlens">threatlens</a><a data-nav href="#sentinel">sentinel</a><a data-nav href="#skills">skills</a><a data-nav href="#contact">contact</a>
   </nav>
   <div class="meta"><span data-state>cat: booting</span><span data-clock>--:--:-- GMT+7</span></div>
 </header>
 
-<main>
+<main id="main">
   <!-- HERO: name on the left, the cat in the middle, how to reach me on the right -->
   <section class="sec hero" id="top" aria-labelledby="name">
     <div class="cols">
       <div class="col">
         <p class="path">whoami</p>
-        <h1 id="name" lang="vi" data-scramble>Nguyễn Tuấn Minh</h1>
+        <h1 id="name" lang="vi" data-scramble data-text="Nguyễn Tuấn Minh">Nguyễn Tuấn Minh</h1>
         <p class="role">SOC / Blue Team Intern</p>
         <p class="where">Ho Chi Minh City · Information Assurance, FPT University</p>
       </div>
       <div class="col r">
         <p class="lede">Looking for a SOC / Blue Team internship. Three projects below, each with its code on GitHub.</p>
-        <div class="cta">
-          <a class="btn primary" href="#about">Scroll the lab</a>
-          <a class="btn" href="https://github.com/ntmingis" target="_blank" rel="noopener noreferrer">GitHub</a>
-        </div>
-        <p class="note">The cat is drawn from thousands of terminal glyphs. Move the cursor through it, click it, or press <code>/</code> and type <code>help</code>.</p>
+        <p class="note">The cat is drawn from thousands of terminal glyphs. Move the cursor through it, click it, scroll slowly to unravel it, or press <code>/</code> and type <code>help</code>.</p>
       </div>
     </div>
   </section>
@@ -299,7 +177,7 @@
         <p class="path">contact.sh</p>
         <h2 id="h-contact" data-scramble>The cat is asleep. I'm not.</h2>
         <p class="lede">Looking for a SOC / Blue Team internship in Ho Chi Minh City. Happy to walk through any of the projects above.</p>
-        <span class="email">nguyenminh2211204@gmail.com</span>
+        <button class="email" type="button" data-copy="nguyenminh2211204@gmail.com" data-cursor-label="copy email">nguyenminh2211204@gmail.com</button>
         <div class="cta"><a class="btn" href="https://github.com/ntmingis" target="_blank" rel="noopener noreferrer">github.com/ntmingis</a></div>
       </div>
       <div class="col r me">
@@ -311,7 +189,6 @@
       </div>
     </div>
   </section>
-  <footer class="foot">static site · 3D drawn in code · no tracking</footer>
 </main>
 
 <div class="dock collapsed" role="region" aria-label="Lab terminal">
@@ -332,10 +209,10 @@
 <div class="counter" data-counter aria-hidden="true"><b>01</b> / 07 whoami</div>
 <div class="progress" data-progress aria-hidden="true">[--------------------]   0%</div>
 
-<script src="vendor/gsap.min.js"></script>
-<script src="vendor/ScrollTrigger.min.js"></script>
-<script src="vendor/ScrambleTextPlugin.min.js"></script>
-<script src="vendor/lenis.min.js"></script>
-<script type="module" src="catlab.js"></script>
-
-</body></html>
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/vendor/ScrollTrigger.min.js"></script>
+<script src="js/vendor/ScrambleTextPlugin.min.js"></script>
+<script src="js/vendor/lenis.min.js"></script>
+<script type="module" src="js/catlab.js"></script>
+</body>
+</html>

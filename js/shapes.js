@@ -327,11 +327,13 @@ const pack = (list, N, rand) => {
   return { pos, col, part, aux, aux2, eu, ev, dot, lit };
 };
 
-export function buildShapes(N, catPoints) {
+// Built as a generator so the page can show real progress: each yield is one finished step.
+function* buildSteps(N, catPoints) {
   const rand = rng(1234);
   const BLACKCAT = [0.62, 1, 0.78];
   const sit = sittingCat(), sleep = sleepingCat();
   const sitPts = sampleCat(sit, catPoints, rand, BLACKCAT).concat(eyePoints(sit, 170, rand));
+  yield `sampling cat (sitting) ........ ${sitPts.length} pts`;
   const sleepPts = sampleCat(sleep, Math.floor(catPoints * 0.82), rand, BLACKCAT);
   // closed eyes: two short downward arcs on the sleeping face
   for (const ex of [0.325, 0.44]) for (let i = 0; i < 60; i++) { const a = Math.PI * (0.12 + 0.76 * rand()); sleepPts.push({ p: [ex + Math.cos(a) * 0.034, 0.225 - Math.sin(a) * 0.016, 0.305], c: [0.7, 0.95, 0.45], part: PART.EYE, aux: 0, b: 1 }); }
@@ -345,16 +347,31 @@ export function buildShapes(N, catPoints) {
     sleepPts.push(...linePts(a0, a1, 22, [0.75, 0.85, 0.8], 0, 0.002, rand).map((q) => ({ ...q, part: PART.HEAD })));
   }
   sleepPts.push(...cushionShape(rand, Math.min(1800, N - sleepPts.length - 200)));
+  yield `sampling cat (curled up) + cushion ${sleepPts.length} pts`;
   const studyPts = sitPts.concat(deskShape(rand, Math.min(3000, N - sitPts.length - 150)));
+  yield `desk: laptop, two books, mug .. ${studyPts.length - sitPts.length} pts`;
   const prop = Math.floor(catPoints * 0.8);
-  return {
-    def: { sit, sleep },
-    sit: pack(sitPts, N, rand),
-    study: pack(studyPts, N, rand),
-    sleep: pack(sleepPts, N, rand),
-    container: pack(containerShape(rand, prop), N, rand),
-    document: pack(documentShape(rand, prop), N, rand),
-    agent: pack(agentShape(rand, prop), N, rand),
-    core: pack(coreShape(rand, prop), N, rand)
-  };
+  const out = { def: { sit, sleep } };
+  out.sit = pack(sitPts, N, rand); out.study = pack(studyPts, N, rand); out.sleep = pack(sleepPts, N, rand);
+  yield `packing ${N} particles x 3 poses`;
+  out.container = pack(containerShape(rand, prop), N, rand);
+  yield "exhibit: container + scan ring";
+  out.document = pack(documentShape(rand, prop), N, rand);
+  yield "exhibit: document + lens";
+  out.agent = pack(agentShape(rand, prop), N, rand);
+  yield "exhibit: local agent graph";
+  out.core = pack(coreShape(rand, prop), N, rand);
+  yield "fiber bundle: 300 strands";
+  return out;
+}
+export const BUILD_STEPS = 8;
+export function buildShapes(N, catPoints) {
+  const g = buildSteps(N, catPoints); let r;
+  while (!(r = g.next()).done);
+  return r.value;
+}
+export async function buildShapesAsync(N, catPoints, onStep) {
+  const g = buildSteps(N, catPoints); let r, k = 0;
+  while (!(r = g.next()).done) { onStep(r.value, ++k); await new Promise((res) => requestAnimationFrame(() => setTimeout(res, 0))); }
+  return r.value;
 }

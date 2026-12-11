@@ -7,7 +7,7 @@ import { EffectComposer } from "./vendor/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "./vendor/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "./vendor/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
-import { buildShapes, PART, AGENT, SOURCES, CORE } from "./shapes.js";
+import { buildShapesAsync, BUILD_STEPS, PART, AGENT, SOURCES, CORE } from "./shapes.js";
 
 const { gsap, ScrollTrigger, ScrambleTextPlugin, Lenis } = window;
 gsap.registerPlugin(ScrollTrigger, ScrambleTextPlugin);
@@ -22,8 +22,16 @@ const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 const canvas = document.querySelector("#lab");
 let renderer;
+// boot screen: one line per real build step, so the wait before the cat appears is shown, not hidden
+const boot = document.querySelector("[data-boot]"), bootLog = document.querySelector("[data-boot-log]"), bootBar = document.querySelector("[data-boot-bar]");
+function bootLine(txt, cls = "") { if (!bootLog) return; const li = document.createElement("li"); li.textContent = txt; if (cls) li.className = cls; bootLog.append(li); }
+const bootStart = performance.now();
+// stays at least ~0.8 s so a fast machine does not just flash it; every line on it is a real step
+function bootDone() { if (!boot) return; setTimeout(() => { boot.classList.add("done"); setTimeout(() => boot.remove(), 700); }, Math.max(0, 800 - (performance.now() - bootStart))); }
+bootLine("catlab · booting");
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" }); }
-catch (e) { document.documentElement.classList.add("no-webgl"); throw e; }
+catch (e) { document.documentElement.classList.add("no-webgl"); bootDone(); throw e; }
+bootLine("[ ok ] webgl renderer");
 renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -83,7 +91,11 @@ const glyphMat = new THREE.ShaderMaterial({
 
 // ---------- the particle cloud ----------
 const N = small ? 11000 : 16000;
-const shapes = buildShapes(N, small ? 8000 : 12000);
+bootLine("[ ok ] glyph atlas ............... 64/64");
+const shapes = await buildShapesAsync(N, small ? 8000 : 12000, (txt, k) => {
+  bootLine("[ ok ] " + txt);
+  if (bootBar) bootBar.style.transform = `scaleX(${k / BUILD_STEPS})`;
+});
 const geo = new THREE.BufferGeometry();
 const posAttr = new THREE.BufferAttribute(new Float32Array(N * 3), 3).setUsage(THREE.DynamicDrawUsage);
 const colAttr = new THREE.BufferAttribute(new Float32Array(N * 3), 3).setUsage(THREE.DynamicDrawUsage);
@@ -114,11 +126,26 @@ function morphTo(name, dur = 1.8) {
   target = shapes[name]; targetName = name; morphT = reduce ? 1 : 0; morphDur = dur;
   if (name === "core" && wasCat) {
     // the cat unravels from the back of its head forward (the fiber-optic dissolve)
-    for (let i = 0; i < N; i++) delay[i] = clamp((fromP[i * 3 + 2] + 0.5) / 1.05, 0, 1) * 0.45 + clamp((1.5 - fromP[i * 3 + 1]) / 1.5, 0, 1) * 0.08 + Math.random() * 0.08;
+    unravelDelays();
   } else {
     // particles leave in a wave from bottom to top, with some noise
     for (let i = 0; i < N; i++) delay[i] = clamp(target.pos[i * 3 + 1] / 2.2, 0, 1) * 0.35 + Math.random() * 0.15;
   }
+}
+
+// back of the head first, then top to bottom; uses the fixed per-particle random so scrubbing back and forth is repeatable.
+// Delays stay <= 0.5 so every particle finishes by morphT = 1.
+function unravelDelays() {
+  for (let i = 0; i < N; i++) delay[i] = clamp((fromP[i * 3 + 2] + 0.5) / 1.05, 0, 1) * 0.36 + clamp((1.5 - fromP[i * 3 + 1]) / 1.5, 0, 1) * 0.07 + rnd[i] * 0.07;
+}
+// Scroll-scrubbed unravel between whoami and summary: the scroll position, not a timer, drives the morph.
+let scrubbing = false, scrubP = 0, scrubST = null;
+function startScrub() {
+  if (scrubbing) return;
+  const from = shapes[SECTIONS[0].shape()];
+  fromP.set(from.pos); fromC.set(from.col); fromD.set(from.dot);
+  target = shapes.core; targetName = "core"; scrubbing = true;
+  unravelDelays();
 }
 
 // ---------- room: floor grid, glow, background code rain ----------
@@ -130,7 +157,7 @@ function morphTo(name, dur = 1.8) {
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glowC), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.003; world.add(glow);
 }
-const RAIN = small ? 900 : 1600;
+const RAIN = small ? 400 : 700;
 const rainGeo = new THREE.BufferGeometry();
 {
   const p = new Float32Array(RAIN * 3), gl = new Float32Array(RAIN), sz = new Float32Array(RAIN), rr = new Float32Array(RAIN), cc = new Float32Array(RAIN * 3);
@@ -138,7 +165,7 @@ const rainGeo = new THREE.BufferGeometry();
   for (let i = 0; i < RAIN; i++) {
     const col = i % cols, x = -7 + col * (14 / cols), z = -4.5 - (col % 3) * 0.6;
     p.set([x, Math.random() * 6, z], i * 3); gl[i] = Math.random() * 64; sz[i] = 30; rr[i] = Math.random();
-    const b = 0.04 + Math.random() * 0.06; cc.set([0.4 * b, 1 * b, 0.6 * b], i * 3);
+    const b = 0.03 + Math.random() * 0.04; cc.set([0.4 * b, 1 * b, 0.6 * b], i * 3);
   }
   rainGeo.setAttribute("position", new THREE.BufferAttribute(p, 3)); rainGeo.setAttribute("color", new THREE.BufferAttribute(cc, 3));
   rainGeo.setAttribute("aGlyph", new THREE.BufferAttribute(gl, 1)); rainGeo.setAttribute("aSize", new THREE.BufferAttribute(sz, 1)); rainGeo.setAttribute("aRand", new THREE.BufferAttribute(rr, 1));
@@ -146,7 +173,7 @@ const rainGeo = new THREE.BufferGeometry();
 const rain = new THREE.Points(rainGeo, glyphMat); rain.frustumCulled = false; scene.add(rain);
 const rainSpeed = new Float32Array(RAIN).map(() => 0.4 + Math.random() * 1.2);
 
-// ---------- butterflies (4 colours), they wander around the cat ----------
+// ---------- two butterflies, they wander around the cat ----------
 function wingTex(hex) {
   // one wing (upper + lower lobe) drawn from the body outward; the mesh mirrors it for the other side
   const c = document.createElement("canvas"); c.width = 128; c.height = 128; const g = c.getContext("2d");
@@ -164,13 +191,13 @@ function wingTex(hex) {
   for (const [x, y] of [[104, 26], [92, 18], [74, 98]]) { g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.fill(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const flies = ["#7fd7a6", "#ff6b81", "#f2b366", "#9fd8ff"].map((hex, i) => {
+const flies = ["#7fd7a6", "#f2b366"].map((hex, i) => {
   const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: wingTex(hex), transparent: true, side: THREE.DoubleSide, depthWrite: false });
   mat.color.setScalar(1.15);
   const L = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.13), mat), R = L.clone();
   L.geometry = L.geometry.clone().translate(0.065, 0, 0); R.geometry = L.geometry; R.scale.x = -1;
   const wl = new THREE.Group(), wr = new THREE.Group(); wl.add(L); wr.add(R); grp.add(wl, wr);
-  grp.position.set(-1 + i * 0.7, 1.3 + (i % 2) * 0.4, 0.3); world.add(grp);
+  grp.position.set(-0.8 + i * 1.6, 1.3 + (i % 2) * 0.4, 0.3); world.add(grp);
   return { grp, wl, wr, v: new THREE.Vector3(), t: new THREE.Vector3(), re: 0, flee: 0, ph: i };
 });
 function updateFlies(dt, t) {
@@ -432,7 +459,7 @@ function updateCat(dt, t) {
 
 // ---------- pointer repulsion + morph + upload ----------
 function step(dt, t) {
-  morphT = Math.min(1, morphT + dt / (window.__fast ? 0.05 : morphDur));
+  morphT = scrubbing ? scrubP : Math.min(1, morphT + dt / (window.__fast ? 0.05 : morphDur));
   animateTarget(t, dt);
   const p = posAttr.array, c = colAttr.array;
   // cursor ray in world-group local space
@@ -474,10 +501,20 @@ function step(dt, t) {
   rainGeo.attributes.position.needsUpdate = true;
 }
 
+// ---------- is the pointer on the cat? (the canvas sits under the text layer, so test with a ray) ----------
+const hitRay = new THREE.Raycaster(), hitNdc = new THREE.Vector2(), catC = new THREE.Vector3();
+function catUnder(x, y) {
+  const isCat = targetName === "sit" || targetName === "study" || targetName === "sleep";
+  if (!isCat || scrubbing || morphT < 0.9) return null;
+  hitNdc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); hitRay.setFromCamera(hitNdc, camera);
+  const sleeping = targetName === "sleep";
+  catC.set(0, sleeping ? 0.2 : 0.8, 0).applyMatrix4(world.matrixWorld);
+  return hitRay.ray.distanceSqToPoint(catC) < (sleeping ? 0.5 : 0.48) ** 2 ? catC.clone() : null;
+}
 // ---------- clicking the cat: purr ring + terminal line ----------
-canvas.addEventListener("click", () => {
-  ray.setFromCamera(ndc, camera);
-  const hit = ray.ray.at(camera.position.distanceTo(new THREE.Vector3(0, 0.8, 0).applyMatrix4(world.matrixWorld)), new THREE.Vector3());
+addEventListener("click", (e) => {
+  if (e.target.closest("a,button,input,.dock,.col")) return;
+  const hit = catUnder(e.clientX, e.clientY); if (!hit) return;
   glyphMat.uniforms.uPulse.value.set(hit.x, hit.y, hit.z, glyphMat.uniforms.uTime.value);
   cat.purr = 1; termPrint(targetName === "sleep" ? "zzz… (the cat rolls over)" : "purr: 25 Hz · cat.trust++", "ok");
 });
@@ -519,7 +556,8 @@ let current = 0;
 }
 function goSection(i) {
   current = i; const s = SECTIONS[i];
-  morphTo(s.shape());
+  // until the scrub zone has been scrolled past, whoami <-> summary is driven by the scroll itself, not by a timed morph
+  if (!(i <= 1 && scrubST && scrubST.progress < 1)) morphTo(s.shape());
   gsap.to(camState, { ...s.cam, duration: reduce ? 0 : 1.6, ease: "power3.inOut" });
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + s.id));
   const ctr = document.querySelector("[data-counter]");
@@ -536,6 +574,13 @@ if (!reduce) {
 }
 SECTIONS.forEach((s, i) => {
   ScrollTrigger.create({ trigger: "#" + s.id, start: "top 55%", end: "bottom 45%", onEnter: () => goSection(i), onEnterBack: () => goSection(i) });
+});
+// on narrow screens the hero panel covers the top half until it scrolls away, so the zone starts later there
+if (!reduce) scrubST = ScrollTrigger.create({
+  trigger: "#about", start: () => (stacked ? "top 35%" : "top 95%"), end: () => (stacked ? "top -30%" : "top 30%"),
+  onUpdate: (self) => { scrubP = self.progress; if (scrubP > 0 && scrubP < 1) startScrub(); },
+  onLeave: () => { if (scrubbing) { scrubbing = false; morphT = 1; } if (current === 1 && targetName !== "core") morphTo("core"); else if (current > 1) morphTo(SECTIONS[current].shape()); },
+  onLeaveBack: () => { if (scrubbing) { scrubbing = false; morphTo(SECTIONS[0].shape(), 0.6); } }
 });
 // panels slide in from a visible resting state; nothing waits hidden for the observer
 gsap.utils.toArray(".col").forEach((el, i) => {
@@ -564,11 +609,29 @@ const cur = document.querySelector("[data-cursor]");
 if (cur && matchMedia("(pointer: fine)").matches) {
   const qx = gsap.quickTo(cur, "x", { duration: 0.18, ease: "power3" }), qy = gsap.quickTo(cur, "y", { duration: 0.18, ease: "power3" });
   const label = cur.querySelector("span");
-  addEventListener("pointermove", (e) => {
-    qx(e.clientX); qy(e.clientY);
-    label.textContent = `${String(e.clientX).padStart(4, "0")},${String(e.clientY).padStart(4, "0")}`;
-    cur.classList.toggle("link", !!e.target.closest("a,button,input"));
-  });
+  let px = 0, py = 0, overEl = null;
+  // the label says what a click will do; otherwise it shows the pointer's coordinates
+  const labelFor = () => {
+    const el = overEl && overEl.closest("[data-cursor-label],a,button,input");
+    if (el) {
+      if (el.dataset.cursorLabel) return el.dataset.cursorLabel;
+      if (el.tagName === "INPUT") return "type a command";
+      if (el.tagName === "BUTTON") return "click";
+      const h = el.getAttribute("href") || "";
+      return h.startsWith("#") ? "go ↓" : h.endsWith(".pdf") ? "open pdf ↗" : h.includes("github.com") ? "open repo ↗" : "open ↗";
+    }
+    if (!(overEl && overEl.closest(".col,.dock")) && catUnder(px, py)) return targetName === "sleep" ? "shh… pet gently" : "pet the cat";
+    return null;
+  };
+  const paint = () => {
+    const l = labelFor();
+    label.textContent = l || `${String(px).padStart(4, "0")},${String(py).padStart(4, "0")}`;
+    cur.classList.toggle("labelled", !!l);
+    cur.classList.toggle("link", !!(overEl && overEl.closest("a,button,input,[data-cursor-label]")));
+  };
+  addEventListener("pointermove", (e) => { px = e.clientX; py = e.clientY; overEl = e.target; qx(px); qy(py); paint(); cur.classList.add("on"); });
+  document.documentElement.addEventListener("pointerleave", () => cur.classList.remove("on"));
+  setInterval(paint, 250);   // the cat moves under a still pointer too
   document.documentElement.classList.add("has-cursor");
 }
 
@@ -590,9 +653,10 @@ function typeLine() {
 }
 const go = (id) => (lenis ? lenis.scrollTo(id, { duration: 1.6 }) : document.querySelector(id).scrollIntoView());
 const COMMANDS = {
-  help: () => "commands: whoami · ls · open <fileless|threatlens|sentinel> · git · skills · contact · nmap catlab · sudo pet cat · wake · study · sleep · auto · clear",
+  help: () => "commands: whoami · ls · open <fileless|threatlens|sentinel> · git · cv · skills · contact · nmap catlab · sudo pet cat · wake · study · sleep · auto · clear",
   whoami: () => "Nguyễn Tuấn Minh · SOC / Blue Team Intern candidate · Information Assurance, FPT University (HCMC)",
   ls: () => "summary.txt  fileless/  threatlens/  sentinel/  skills.txt  contact.sh  cat.pid",
+  cv: () => { open("assets/cv/Nguyen-Tuan-Minh-CV.pdf", "_blank", "noopener"); return "opening CV (PDF) in a new tab…"; },
   git: () => "github.com/ntmingis/iam302-falco-fileless\ngithub.com/ntmingis/threatlens\ngithub.com/ntmingis/sentinelai",
   open: (a) => { const map = { summary: "#about", fileless: "#fileless", threatlens: "#threatlens", sentinel: "#sentinel", sentinelai: "#sentinel" }; if (!map[a]) return "open: which one? fileless · threatlens · sentinel"; go(map[a]); return `opening ${a}/ …`; },
   skills: () => { go("#skills"); return "cat skills.txt"; },
@@ -607,10 +671,14 @@ const COMMANDS = {
 function setMode(m) {
   cat.manual = m === "auto" ? null : m;
   document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
-  if (current === 0) morphTo(SECTIONS[0].shape());
+  if (current === 0 && !scrubbing) morphTo(SECTIONS[0].shape());
   return m === "auto" ? `auto: following Minh's hours (GMT+7) → ${schedule()}` : `cat state → ${m}`;
 }
 document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => termPrint(setMode(b.dataset.mode), "ok")));
+document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); termPrint(`copied: ${b.dataset.copy}`, "ok"); b.dataset.cursorLabel = "copied ✓"; }
+  catch { termPrint("copy blocked by the browser · select the address instead", "err"); }
+}));
 const dock = document.querySelector(".dock");
 let dockTimer = 0;
 function openDock(on) { clearTimeout(dockTimer); if (on) dock.classList.remove("collapsed"); else dockTimer = setTimeout(() => { if (!dock.contains(document.activeElement)) dock.classList.add("collapsed"); }, 1200); }
@@ -635,7 +703,7 @@ setInterval(() => {
   const d = new Date(Date.now() + 7 * 3600e3);
   clock.textContent = `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}:${String(d.getUTCSeconds()).padStart(2, "0")} GMT+7`;
   stat.textContent = `cat: ${{ sit: "awake", study: "studying", sleep: "asleep", core: "unravelled" }[targetName] || "busy being an exhibit"}`;
-  if (current === 0 && SECTIONS[0].shape() !== targetName) morphTo(SECTIONS[0].shape());
+  if (current === 0 && !scrubbing && SECTIONS[0].shape() !== targetName) morphTo(SECTIONS[0].shape());
 }, 1000);
 
 // ---------- loop ----------
@@ -654,8 +722,10 @@ function frame(now) {
   world.updateMatrixWorld();
   updateCat(dt, t); updateFlies(dt, t); step(dt, t); updateZzz(dt, t);
   composer.render();
+  if (!booted) { booted = true; bootLine("[ ok ] first frame · ready", "ok"); setTimeout(bootDone, 250); }
 }
+let booted = false;
 document.fonts?.ready?.then(drawAtlas);
 document.documentElement.classList.add("lab-ready");
 requestAnimationFrame(frame);
-termPrint("catlab v3 · type `help` · try `sudo pet cat`", "ok");
+termPrint("catlab v6 · type `help` · try `sudo pet cat`", "ok");
