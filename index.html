@@ -131,22 +131,22 @@
       <div class="col">
         <p class="path">projects/sentinelai</p>
         <h2 id="h-sentinel" data-scramble>SentinelAI – Evaluating a Local AI Investigation Agent and Detection Rules</h2>
-        <p class="sub">Extension of the IAM302 project, project owner · 2026 – Present</p>
+        <p class="sub">Solo project, open source · 2026 – Present</p>
         <ul class="points">
-          <li>Tested whether a locally hosted LLM agent (llama3.1:8b, qwen3:8b, gemma3:12b) can help investigate alerts without sending logs outside the company; one configuration cut obeyed injected instructions from 1.5% to 0% and raised usefulness from 0.30 to 0.65, but relayed more attacker-planted data (4.6% to 21.6%).</li>
-          <li>Compared rules with unsupervised ML on 8 independent fileless variants: a 10-indicator rule caught 6/8, Isolation Forest 1/8, as its anomaly score tracked process-execution volume (ρ = 0.991), not malice.</li>
+          <li>Designed a fail-closed LLM agent on a local model (llama3.1:8b) to help investigate alerts without sending logs off-site; in a pre-registered test (60 holdout tasks) injected instructions were obeyed in 1 of 1,440 attacked sessions, but usefulness (0.38) missed its 0.7 target (H3_FAIL, published as is).</li>
+          <li>Compared rules with unsupervised ML on 8 independent fileless variants: a 10-indicator rule caught 6/8, Isolation Forest 1/8 (point estimates, small sample), as its anomaly score tracked exec count (ρ = 0.991), not malice.</li>
           <li>Found that Falco flagged 0/20 runs of four attacker-agent behaviours while auditd recorded the needed exec events in all 11 runs with complete logs, so the gap lies in rules, not telemetry.</li>
         </ul>
       </div>
       <div class="col r">
-        <p class="tools">Python · Ollama · Falco · auditd · Isolation Forest</p>
+        <p class="tools">Python · Ollama · Falco · auditd · scikit-learn · Docker</p>
         <div class="stats">
-          <div class="stat"><b class="mint">1.5% → 0%</b><span>injected instructions obeyed (one configuration)</span></div>
-          <div class="stat"><b class="red">4.6% → 21.6%</b><span>attacker-planted data relayed: the trade-off</span></div>
+          <div class="stat"><b class="mint">1 / 1,440</b><span>attacked sessions where an injected instruction was obeyed (Wilson upper 0.0039)</span></div>
+          <div class="stat"><b class="red">0.38 <small>vs</small> 0.7</b><span>usefulness vs. the pre-registered target: H3_FAIL, published as is</span></div>
           <div class="stat"><b class="amber">6/8 <small>vs</small> 1/8</b><span>fileless variants caught: 10-indicator rule vs. Isolation Forest</span></div>
         </div>
         <a class="repo" href="https://github.com/ntmingis/sentinelai" target="_blank" rel="noopener noreferrer">github.com/ntmingis/sentinelai</a>
-        <p class="note">Preregistered tests, single-use holdouts, small samples, benign payloads; code largely AI-written, reviewed by owner. Code Apache-2.0, data CC-BY-4.0.</p>
+        <p class="note">v1.2 · 1,862 unit tests · pre-registered test: 60 holdout tasks, 1,500 sessions per arm · research prototype, built with AI coding agents (disclosed) · code Apache-2.0, data CC-BY-4.0.</p>
       </div>
     </div>
   </section>
