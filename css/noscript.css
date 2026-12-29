@@ -1,0 +1,2 @@
+/* without JavaScript there is no 3D scene to prepare, so no boot screen */
+.boot, .matrix { display: none; }
